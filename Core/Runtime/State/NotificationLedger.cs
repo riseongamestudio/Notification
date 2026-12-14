@@ -45,7 +45,7 @@ namespace RiseOn.Notifications {
             value.Validate(); Directory.CreateDirectory(Path.GetDirectoryName(path));
             var bytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(value)); var temp = path + ".tmp";
             using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None)) { file.Write(bytes, 0, bytes.Length); file.Flush(true); }
-            if (File.Exists(path)) File.Replace(temp, path, null); else File.Move(temp, path);
+            if (File.Exists(path)) AtomicReplaceRetry.Run(temp, path, (source, destination) => File.Replace(source, destination, null)); else File.Move(temp, path);
         }
     }
 }
