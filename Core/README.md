@@ -41,7 +41,7 @@ Then add the version shown in the manifest example:
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"3.1.0"}}
+{"dependencies":{"com.riseon.notifications":"3.1.1"}}
 ```
 <!-- /riseon:self-install -->
 

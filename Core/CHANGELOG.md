@@ -4,6 +4,8 @@ Upgraders read these changes following Keep a Changelog.
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-15
+
 ### Fixed
 
 - Retry the same atomic ledger replacement for the transient Windows unable-to-remove error, with at most three total attempts. Other errors and persistent failures still propagate without reporting a saved ledger.
