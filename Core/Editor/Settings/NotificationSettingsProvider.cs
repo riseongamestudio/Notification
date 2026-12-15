@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using RiseOn.Utils.Editor;
-using RiseOn.Utils.Editor.SearchWindow;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
@@ -12,13 +11,15 @@ namespace RiseOn.Notifications.Editor {
     [InitializeOnLoad]
     internal static class NotificationSettingsProvider {
         private static bool reloading;
-        static NotificationSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += () => reloading = true; }
+        static NotificationSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += () => { reloading = true; pageCache?.Dispose(); pageCache = null; }; }
         internal const string Page = "Project/RiseOn/Notifications";
         private static readonly SettingsTree projectTree = new(), dataTree = new();
         private static readonly Dictionary<NotificationDefinition, SettingsTree> definitionTrees = new();
         private static readonly SectionRows definitions = new(), schedule = new();
         private static CodeRename.Plan renamePlan;
         private static string previewHash, error;
+        private static NotificationSettingsCache pageCache;
+        private static NotificationSettingsCache PageCache => pageCache ??= new NotificationSettingsCache();
         private static int testType;
         private static string simulationOccurrence = "";
         [MenuItem("RiseOn/Notifications/Local")]
@@ -43,14 +44,16 @@ namespace RiseOn.Notifications.Editor {
                 else if (canDiscard) Run(() => NotificationCompiler.Revert(settings), repaint: false);
             } finally { Dispose(); }
         }
-        internal static void Dispose() { projectTree.Dispose(); dataTree.Dispose(); foreach (var tree in definitionTrees.Values) tree.Dispose(); definitionTrees.Clear(); }
-        private static void Run(Action action, bool repaint = true) { try { action(); error = null; } catch (Exception exception) { error = exception.Message; UnityEngine.Debug.LogException(exception); } if (repaint) RepaintUtils.Request(); }
+        internal static void Dispose() { projectTree.Dispose(); dataTree.Dispose(); foreach (var tree in definitionTrees.Values) tree.Dispose(); definitionTrees.Clear(); pageCache?.Dispose(); pageCache = null; }
+        private static void Run(Action action, bool repaint = true) { try { action(); error = null; } catch (Exception exception) { error = exception.Message; UnityEngine.Debug.LogException(exception); } finally { pageCache?.Invalidate(); } if (repaint) RepaintUtils.Request(); }
         internal static void Draw() {
             using var page = SettingsPage.Begin();
-            NotificationProjectSettings settings;
-            try { settings = NotificationProjectSettings.Find(); } catch (Exception exception) { EditorGUILayout.HelpBox(exception.Message, MessageType.Error); return; }
+            using var edits = PageCache.WatchGuiChanges();
+            var snapshot = PageCache.Read();
+            var settings = snapshot.Settings;
             if (error != null) EditorGUILayout.HelpBox(error, MessageType.Error);
-            foreach (var issue in NotificationValidator.Issues(settings, true)) {
+            if (snapshot.Error != null) EditorGUILayout.HelpBox(snapshot.Error, MessageType.Error);
+            foreach (var issue in snapshot.Issues) {
                 EditorGUILayout.HelpBox(issue, MessageType.Error);
                 if (GUILayout.Button(issue.Contains("icon") || issue.Contains("Android channel") ? "Edit Android settings" : issue.Contains("Unity") || issue.Contains("inexact") ? "Review local setup" : "Show Notifications authoring")) {
                     if (issue.Contains("icon") || issue.Contains("Android channel")) SessionState.SetBool("RiseOn.Notifications.Android", true);
@@ -59,17 +62,20 @@ namespace RiseOn.Notifications.Editor {
                 }
             }
             if (settings == null) { if (GUILayout.Button("Create Notifications settings")) Run(() => NotificationProjectSettings.Create()); return; }
-            bool applied;
-            try { applied = NotificationCompiler.IsApplied(settings); } catch (Exception exception) { applied = false; EditorGUILayout.HelpBox(exception.Message, MessageType.Error); }
+            var applied = snapshot.Applied;
             EditorGUILayout.HelpBox(applied ? "Applied. No rules or desired entries means no reminders. Each new type starts enabled." : "Authoring has unapplied changes. Preview and Refactor changed keys before Apply.", applied ? MessageType.Info : MessageType.Warning);
             if (GUILayout.Button("Apply definitions and code")) Run(() => NotificationCompiler.Apply(settings));
             if (GUILayout.Button("Revert unapplied authoring")) Run(() => {
                 if (EditorUtility.DisplayDialog("Revert unapplied authoring", "Restore the last applied authoring snapshot. Refactored scripts, generated code, and Unity notification setup remain unchanged.", "Revert unapplied authoring", "Keep authoring edits")) NotificationCompiler.Revert(settings);
             });
-            if (File.Exists(NotificationCompiler.Input) && GUILayout.Button("Show generated input")) EditorGUIUtility.PingObject(AssetDatabase.LoadMainAssetAtPath(NotificationCompiler.Input));
-            using (var section = new Section("Notifications", "Definitions keep their .meta identity when renamed or moved. Removing a type first previews callers and bindings.", buttons: 1, padded: false)) {
-                if (section.Button(0, SdfIconType.Plus, "Create a notification type")) Run(() => settings.Add());
-                definitions.Draw(settings.data.definitions.Count, index => DrawDefinition(settings, index), "Add a type to start.",
+            if (snapshot.HasInput && GUILayout.Button("Show generated input")) EditorGUIUtility.PingObject(AssetDatabase.LoadMainAssetAtPath(NotificationCompiler.Input));
+            using (var section = new Section("Code output", "The generated catalog's namespace and consumer assembly.")) {
+                var project = projectTree.Begin(settings);
+                project.Children["outputNamespace"].Draw(new GUIContent("Namespace")); project.Children["outputAssembly"].Draw(new GUIContent("Game assembly")); projectTree.End();
+            }
+            using (var section = Section.Foldout("RiseOn.Notifications.Definitions", "Notifications", "Definitions keep their .meta identity when renamed or moved. Removing a type first previews callers and bindings.", buttons: 1, padded: false)) {
+                if (section.Button(0, SdfIconType.Plus, "Create a notification type")) Run(() => { settings.Add(); SessionState.SetBool("RiseOn.Notifications.Definitions", true); });
+                if (section.Open) definitions.Draw(settings.data.definitions.Count, index => DrawDefinition(settings, index), "Add a type to start.",
                     (from, to) => Run(() => { Undo.RecordObject(settings.data, "Reorder notification types"); var item = settings.data.definitions[from]; settings.data.definitions.RemoveAt(from); settings.data.definitions.Insert(to, item); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }),
                     index => Run(() => {
                         var item = settings.data.definitions[index];
@@ -78,10 +84,8 @@ namespace RiseOn.Notifications.Editor {
                         if (!EditorUtility.DisplayDialog("Remove notification type", "Callers and bindings:\n" + (usages.Length is 0 ? "None found in the current Editor compilation and asset bindings." : string.Join("\n", usages)) + "\nThe definition asset remains available for Undo/Revert. Remove or reassign remaining usages before Apply.", "Remove from catalog", "Keep")) return;
                         Undo.RecordObject(settings.data, "Remove notification type"); settings.data.definitions.RemoveAt(index); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data);
                     }));
-                var project = projectTree.Begin(settings);
-                project.Children["outputNamespace"].Draw(new GUIContent("Namespace")); project.Children["outputAssembly"].Draw(new GUIContent("Game assembly")); projectTree.End();
             }
-            var renames = NotificationCompiler.Renames(settings);
+            var renames = snapshot.Renames;
             if (renames.Count > 0) {
                 EditorGUILayout.LabelField("Changed keys", string.Join(", ", renames.Select(x => x.From + " → " + x.To)), EditorStyles.wordWrappedLabel);
                 if (GUILayout.Button("Preview renames")) Run(() => { renamePlan = CodeRename.Preview(NotificationCompiler.OutputType(settings), renames); previewHash = NotificationCompiler.Hash(settings); });
@@ -94,10 +98,12 @@ namespace RiseOn.Notifications.Editor {
                 }
             }
             var root = dataTree.Begin(settings.data);
+            using (var section = new Section("Background plan", "The session duration required before building a background plan.")) {
+                root.Children["minimumSessionDuration"].Draw(new GUIContent("Min session (s)", "Minimum foreground duration before submitting the whole plan. Time spent in the background does not count."));
+            }
             using (var section = Section.Foldout("RiseOn.Notifications.Schedule", "Schedule", "Rules build the background plan after the minimum foreground session. Empty means SDK reminders only.", buttons: 1, padded: false, onFold: (open, alt) => { if (alt) Section.SetExpandedRecursively(root.Children["rules"], open); })) {
-                if (section.Button(0, SdfIconType.Plus, "Add a schedule rule")) Run(() => { Undo.RecordObject(settings.data, "Add notification rule"); settings.data.rules.Add(new()); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); });
+                if (section.Button(0, SdfIconType.Plus, "Add a schedule rule")) Run(() => { Undo.RecordObject(settings.data, "Add notification rule"); settings.data.rules.Add(new()); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); SessionState.SetBool("RiseOn.Notifications.Schedule", true); });
                 if (section.Open) {
-                    root.Children["minimumSessionDuration"].Draw(new GUIContent("Min session (s)", "Minimum foreground duration before submitting the whole plan. Time spent in the background does not count."));
                     schedule.Draw(settings.data.rules.Count, index => root.Children["rules"].Children[index].Draw(null), "Add a rule or use SDK reminders.",
                         (from, to) => Run(() => { Undo.RecordObject(settings.data, "Reorder notification rules"); var item = settings.data.rules[from]; settings.data.rules.RemoveAt(from); settings.data.rules.Insert(to, item); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }),
                         index => Run(() => { Undo.RecordObject(settings.data, "Remove notification rule"); settings.data.rules.RemoveAt(index); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }));
@@ -109,7 +115,7 @@ namespace RiseOn.Notifications.Editor {
             }
             using (var section = Section.Foldout("RiseOn.Notifications.Android", "Android", "One stable Reminders channel. User channel choices are preserved; the pack never deletes a channel.", onFold: (open, alt) => { if (alt) { Section.SetExpandedRecursively(root.Children["channelName"], open); Section.SetExpandedRecursively(root.Children["channelDescription"], open); } })) {
                 if (section.Open) {
-                    root.Children["channelName"].Draw(new GUIContent("Channel")); root.Children["channelDescription"].Draw(new GUIContent("Description")); DrawIcons();
+                    root.Children["channelName"].Draw(new GUIContent("Channel")); root.Children["channelDescription"].Draw(new GUIContent("Description")); DrawIcons(snapshot);
                 }
             }
             dataTree.End();
@@ -127,30 +133,35 @@ namespace RiseOn.Notifications.Editor {
             static void DrawDefinition(NotificationProjectSettings settings, int index) {
                 var item = settings.data.definitions[index]; if (item == null) { EditorGUILayout.LabelField("Missing definition asset"); return; }
                 if (!definitionTrees.TryGetValue(item, out var tree)) definitionTrees[item] = tree = new SettingsTree();
-                var value = tree.Begin(item); value.Children["key"].Draw(); value.Children["displayName"].Draw(); value.Children["content"].Draw(); tree.End();
-                EditorGUILayout.LabelField("Scheduling", settings.data.rules.Any(x => x.type == item) ? "Rules; SDK reminder may also coexist" : "SDK reminder only until a rule is added", EditorStyles.wordWrappedLabel);
-                if (GUILayout.Button("Duplicate type")) Run(() => settings.Add(item));
+                var value = tree.Begin(item);
+                using (var section = Section.Foldout("RiseOn.Notifications.Definition." + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(item)), string.IsNullOrWhiteSpace(item.key) ? "Notification" : item.key)) {
+                    var current = Event.current;
+                    if (current.type is EventType.ContextClick && section.Bar.Contains(current.mousePosition)) {
+                        var menu = new GenericMenu();
+                        if (GUI.enabled) menu.AddItem(new GUIContent("Duplicate"), false, () => Run(() => settings.Add(item)));
+                        else menu.AddDisabledItem(new GUIContent("Duplicate"));
+                        menu.ShowAsContext();
+                        current.Use();
+                    }
+                    if (section.Open) {
+                        value.Children["key"].Draw(); value.Children["displayName"].Draw(); value.Children["content"].Draw();
+                        EditorGUILayout.LabelField("Scheduling", settings.data.rules.Any(x => x.type == item) ? "Rules; SDK reminder may also coexist" : "SDK reminder only until a rule is added", EditorStyles.wordWrappedLabel);
+                    }
+                }
+                tree.End();
             }
         }
-        private static void DrawIcons() {
-            var data = NotificationSetup.Read();
-            try {
+        private static void DrawIcons(NotificationSettingsCache.Snapshot snapshot) {
                 foreach (var large in new[] { false, true }) {
-                    var id = large ? NotificationPlatform.LargeIcon : NotificationPlatform.SmallIcon;
-                    var current = data.DrawableResources.FirstOrDefault(x => x.Id == id)?.Asset;
-                    var field = EditorGUI.PrefixLabel(EditorGUILayout.GetControlRect(), new GUIContent(large ? "Large icon" : "Small icon", large ? "Optional. A square texture of at least 192 pixels, with Read/Write enabled." : "Required for active types. A square alpha silhouette of at least 48 pixels, with Read/Write enabled."));
-                    if (GUI.Button(field, new GUIContent(current == null ? "None" : current.name, current == null ? null : AssetPreview.GetMiniThumbnail(current)), EditorStyles.objectField)) ObjectSearchWindow.Open(field, large ? "Large icon" : "Small icon", node => Run(() => NotificationSetup.Bind(node.Data as Texture2D, large)), typeof(Texture2D), allowSceneObjects: false, current: current, mode: SearchWindowMode.DropDown);
-                    if (field.Contains(Event.current.mousePosition) && Event.current.type is EventType.DragUpdated or EventType.DragPerform) {
-                        var dropped = DragAndDrop.objectReferences.OfType<Texture2D>().FirstOrDefault(AssetDatabase.Contains);
-                        if (dropped != null) { DragAndDrop.visualMode = DragAndDropVisualMode.Copy; if (Event.current.type is EventType.DragPerform) { DragAndDrop.AcceptDrag(); Run(() => NotificationSetup.Bind(dropped, large)); } Event.current.Use(); }
-                    }
+                    var current = large ? snapshot.LargeIcon : snapshot.SmallIcon;
+                    var label = new GUIContent(large ? "Large icon" : "Small icon", large ? "Optional. A square texture of at least 192 pixels, with Read/Write enabled." : "Required for active types. A square alpha silhouette of at least 48 pixels, with Read/Write enabled.");
+                    var picked = Sirenix.Utilities.Editor.SirenixEditorFields.UnityPreviewObjectField(label, current, typeof(Texture2D), false, 64f, Sirenix.Utilities.Editor.ObjectFieldAlignment.Left);
+                    if (picked != current) Run(() => NotificationSetup.Bind(picked as Texture2D, large));
                     if (current != null && !current.isReadable && GUILayout.Button("Enable icon Read/Write")) Run(() => {
                         var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(current));
                         Undo.RecordObject(importer, "Enable Notifications icon Read/Write"); importer.isReadable = true; importer.SaveAndReimport();
                     });
-                    if (current != null && !large) { var rect = GUILayoutUtility.GetRect(64, 64, GUILayout.ExpandWidth(false)); EditorGUI.DrawTextureAlpha(rect, current); }
                 }
-            } finally { UnityEngine.Object.DestroyImmediate(data); }
         }
         internal static IEnumerable<(string Label, string Value)> InspectionRows(NotificationProjectSettings settings, NotificationSnapshot snapshot) {
             yield return ("Source / ready", snapshot.Source + " / " + snapshot.Ready);
