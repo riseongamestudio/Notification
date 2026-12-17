@@ -1,4 +1,4 @@
-﻿# RiseOn Notifications Cloud
+# RiseOn Notifications Cloud
 
 Gói dành cho lập trình viên game tích hợp Firebase Cloud Messaging và điều hướng do game sở hữu. Người vận hành gửi ngay từ Unity Editor hoặc lập lịch trong Firebase Console.
 
@@ -49,7 +49,7 @@ Trong Packages/manifest.json, dùng scope RiseOn com.riseon và com.google.fireb
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications.cloud":"2.0.0"}}
+{"dependencies":{"com.riseon.notifications.cloud":"2.0.2"}}
 ```
 <!-- /riseon:self-install -->
 
