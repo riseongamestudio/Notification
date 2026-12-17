@@ -1,12 +1,11 @@
 ﻿# Change log
 
-## [2.0.3] - 2026-12-18
+## [2.0.4] - 2026-12-18
 
 ### Fixed
 
 - Republish after the Notifications Core 4.0.0 registry entry became available.
 
-## [Unreleased]
 
 ## [1.0.1] - 2026-12-12
 
