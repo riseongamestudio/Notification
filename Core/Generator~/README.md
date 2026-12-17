@@ -1,6 +1,6 @@
-# Generator and analyzer
+﻿# Generator and analyzer
 
-Maintainers use .NET SDK 8.0.408 and Roslyn 4.3.1, compatible with Unity 6000.3. The DLL is an analyzer plugin under Analyzer, with all platform importers disabled and the RoslynAnalyzer label. Runtime does not discover leaf/Boot/Debug declarations through reflection.
+Maintainers use .NET SDK 8.0.408 and Roslyn 4.3.1, compatible with Unity 6000.7. The DLL is an analyzer plugin under Analyzer, with all platform importers disabled and the RoslynAnalyzer label. Runtime does not discover leaf/Boot/Debug declarations through reflection.
 
 ```powershell
 ./tools/build-generator.ps1 -Dotnet dotnet

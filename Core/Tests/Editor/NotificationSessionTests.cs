@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Propositions;
+using RiseOn.Proposition;
 using UnityEngine;
 using UnityEngine.TestTools;
 namespace RiseOn.Notifications.Tests {

@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "toolingRevision": 1,
+  "source": "worktree",
+  "ok": false,
+  "exitCode": 3,
+  "networkChecked": false,
+  "packages": [
+    {
+      "name": "com.riseon.notifications",
+      "version": "4.0.0",
+      "path": "."
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "E_TEST_WORKFLOW",
+      "path": "Generator~/Tests/GeneratorChecks.csproj",
+      "message": "Test/contract project has no push workflow executing dotnet run or a supported dotnet test runner",
+      "severity": "error",
+      "line": 1,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Editor/Authoring/NotificationCode.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 9,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Settings/NotificationSettingsProvider.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 47,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Validation/NotificationValidator.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 54,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Generator~/Tests/Program.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 14,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Generator~/Tests/Program.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 55,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Content/NotificationContent.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 20,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Open/NotificationRemoteResponses.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 24,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Open/NotificationRemoteResponses.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 47,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Platforms/IOS/NotificationIOS.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 75,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Platforms/NotificationAndroidChannels.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 5,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Schedule/NotificationTargetContext.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 4,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Service/NotificationHost.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 26,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Service/NotificationSdk.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 8,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Service/NotificationSdk.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 25,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Service/NotificationSession.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 74,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/State/AtomicReplaceRetry.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 10,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/State/NotificationResult.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 4,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Tests/Editor/NotificationBatch.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 13,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Tests/Editor/NotificationCapture.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 11,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Tests/Editor/NotificationCapture.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 57,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Tests/Editor/NotificationEditorTests.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 11,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Tests/Editor/NotificationSessionTests.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 11,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Tests/Editor/NotificationSessionTests.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 93,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Tests/PlayMode/NotificationPermissionTests.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 8,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Tests/PlayMode/NotificationSdkTests.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 12,
+      "byte_offset": null
+    },
+    {
+      "code": "E_CHANGELOG",
+      "path": "CHANGELOG.md",
+      "message": "One pending section is allowed, before released entries",
+      "severity": "error",
+      "line": 1,
+      "byte_offset": null
+    },
+    {
+      "code": "E_DOC_URL",
+      "path": "package.json",
+      "message": "Expected documentationUrl https://github.com/riseongamestudio/Notifications/blob/v4.0.0/README.md",
+      "severity": "error",
+      "line": 1,
+      "byte_offset": null
+    },
+    {
+      "code": "E_REPOSITORY",
+      "path": "package.json",
+      "message": "Expected repository {'type': 'git', 'url': 'https://github.com/riseongamestudio/Notifications.git'}",
+      "severity": "error",
+      "line": 1,
+      "byte_offset": null
+    },
+    {
+      "code": "R_DEP_OFFLINE",
+      "path": "package.json",
+      "message": "Registry dependency closure was not checked; release requires online verification",
+      "severity": "review",
+      "line": 1,
+      "byte_offset": null
+    }
+  ]
+}

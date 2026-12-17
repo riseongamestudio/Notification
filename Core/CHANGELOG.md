@@ -1,10 +1,14 @@
-# Changelog
+﻿# Changelog
+
+## [4.0.0] - 2026-12-18
+
+### Changed
+
+- Raise the minimum Unity Editor to 6000.7.0f1 and migrate Core, Bootstrap, Debug, Proposition and Serialization dependencies to the current major wave.
+
+- Retry the same atomic ledger replacement for transient Windows removal errors.
 
 Upgraders read these changes following Keep a Changelog.
-
-## [Unreleased]
-
-## [3.1.1] - 2026-12-15
 
 ### Fixed
 
@@ -33,7 +37,7 @@ Upgraders read these changes following Keep a Changelog.
 
 ### Dependencies
 
-- Use served Bootstrapper 4.0.2, Debug 3.0.3, Propositions 2.1.2, Utils 6.1.3, and Serializables 3.0.1.
+- Use served Bootstrap 6.0.2, Debug 3.0.3, Proposition 4.0.4, Core 8.0.0, and Serialization 5.0.0.
 
 ## [2.0.1] - 2026-12-09
 
@@ -45,12 +49,12 @@ Upgraders read these changes following Keep a Changelog.
 
 ### Changed
 
-- Developers configure Boot schedules through Bootstrapper 4.0.0 profiles. The pack declares CreateDefaults() and retains its own business configuration.
+- Developers configure Boot schedules through Bootstrap 6.0.2 profiles. The pack declares CreateDefaults() and retains its own business configuration.
 - Waiting before activation or on a profile-disabled step fails explicitly. RiseOn dependencies match versions verified in the local sandbox.
 
 ## [1.1.4] - 2026-12-07
 
-- Verified minimum dependencies: com.riseon.bootstrapper 3.0.1, com.riseon.debug 3.0.0, com.riseon.utils 5.1.1, com.riseon.propositions 2.1.1, and com.riseon.serializables 3.0.0.
+- Verified minimum dependencies: com.riseon.bootstrap 3.0.1, com.riseon.debug 3.0.0, com.riseon.core 5.1.1, com.riseon.proposition 2.1.1, and com.riseon.serialization 3.0.0.
 - Desktop/WebGL builds are no longer blocked by validation. Boot logs one error and returns NotApplicable without a native backend or requiring a catalog on unsupported Players.
 - Leaving with edits offers Apply or Discard authoring. Invalid output assemblies still offer Discard/Keep before generating code. Revert restores authoring snapshots only, without undoing source refactoring or Unity notification setup.
 - Generated code requires Odin. Optional-assembly output lives under Assets/RiseOn/Notifications/Generated/ and connects through an asmref. Keep authoring assets/.meta. To migrate old output, delete Assets/RiseOn/Notifications/Notifications.RiseOnNotificationsGenerator.additionalfile and <asmdef folder>/Notifications.Generated/Notifications.g.cs, then Apply to regenerate under Generated/. Opening the page never moves assets automatically.

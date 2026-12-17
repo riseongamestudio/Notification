@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NUnit.Framework;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using RiseOn.Notifications.Cloud.Editor;
 using UnityEngine;
 

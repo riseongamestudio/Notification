@@ -1,4 +1,4 @@
-# RiseOn Notifications Cloud
+﻿# RiseOn Notifications Cloud
 
 Gói dành cho lập trình viên game tích hợp Firebase Cloud Messaging và điều hướng do game sở hữu. Người vận hành gửi ngay từ Unity Editor hoặc lập lịch trong Firebase Console.
 
@@ -26,17 +26,17 @@ Boot đợi Firebase sẵn sàng và hoàn tất đồng bộ chính sách/đăn
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| Unity 6000.3 | Cài bằng Unity Hub | Editor và Player di động |
-| Odin Inspector tương thích Unity 6000.3 | Cài tay SDK có license từ Asset Store | Settings và authoring |
+| Unity 6000.7 | Cài bằng Unity Hub | Editor và Player di động |
+| Odin Inspector tương thích Unity 6000.7 | Cài tay SDK có license từ Asset Store | Settings và authoring |
 | `com.riseon.notifications` 3.0.0 | Tự cài qua package.json từ registry RiseOn | Quyền OS, icon, channel và chạm thông báo iOS |
 | `com.riseon.firebase` 6.1.0 | Tự cài qua package.json từ registry RiseOn | Firebase app, kiểm cấu hình, quyền truy cập FCM trong Editor |
 | `com.google.firebase.messaging` 13.17.0 | Tự cài qua package.json từ registry RiseOn | Đăng ký FCM, topic, nhận push |
 | `com.google.firebase.app` 13.17.0 | Tự cài qua package.json từ registry RiseOn | App SDK ghim cùng Messaging |
-| `com.riseon.bootstrapper` 4.0.2 | Tự cài qua package.json từ registry RiseOn | Bước khởi động |
-| `com.riseon.utils` 6.1.3 | Tự cài qua package.json từ registry RiseOn | Điều khiển Project Settings |
+| `com.riseon.bootstrap` 4.0.2 | Tự cài qua package.json từ registry RiseOn | Bước khởi động |
+| `com.riseon.core` 6.1.3 | Tự cài qua package.json từ registry RiseOn | Điều khiển Project Settings |
 | `com.unity.mobile.notifications` 2.5.0 | Tự cài qua package.json bằng Unity Package Manager | Tích hợp Android/iOS |
 | `com.unity.modules.uielements` 1.0.0 | Module Unity tự cài qua package.json | Hộp thoại đồng ý |
-| `com.riseon.debug` 3.0.3 | Tự cài qua package.json từ registry RiseOn | Chẩn đoán và lệnh QA |
+| `com.riseon.debug` 5.0.7 | Tự cài qua package.json từ registry RiseOn | Chẩn đoán và lệnh QA |
 | `com.unity.nuget.newtonsoft-json` 3.2.1 | Tự cài qua package.json bằng Unity Package Manager | Payload và lịch sử gửi |
 
 ## Cài đặt

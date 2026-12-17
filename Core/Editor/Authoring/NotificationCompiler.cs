@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using RiseOn.Notifications.Generation;
 using UnityEditor;
 using UnityEditor.Build;

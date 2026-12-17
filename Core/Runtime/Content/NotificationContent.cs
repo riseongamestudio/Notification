@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
-using RiseOn.Utils;
+using RiseOn.Core;
 using UnityEngine;
 namespace RiseOn.Notifications {
     [Serializable, Sirenix.OdinInspector.InlineProperty, Sirenix.OdinInspector.HideReferenceObjectPicker]
