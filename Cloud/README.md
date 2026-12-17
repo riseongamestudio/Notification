@@ -53,7 +53,7 @@ Trong Packages/manifest.json, dùng scope RiseOn com.riseon và com.google.fireb
 ```
 <!-- /riseon:self-install -->
 
-Với checkout local, dùng `file:D:/Unity/Projects/Notifications/Core` và `file:D:/Unity/Projects/Notifications/Cloud`. Git URL là `https://github.com/riseongamestudio/Notifications.git?path=/Cloud` và `https://github.com/riseongamestudio/Notifications.git?path=/Core`; không ghim version tag trong URL cài đặt. Khi nâng cấp từ Core ở gốc repo, cần đổi cả path và ref sang bản phát hành tách package.
+Với checkout local, dùng `file:D:/Unity/Projects/Notifications/Core` và `file:D:/Unity/Projects/Notifications/Cloud`. Git URL là `https://github.com/riseongamestudio/Notification.git?path=/Cloud` và `https://github.com/riseongamestudio/Notification.git?path=/Core`; không ghim version tag trong URL cài đặt. Khi nâng cấp từ Core ở gốc repo, cần đổi cả path và ref sang bản phát hành tách package.
 
 ## Tổng quan
 

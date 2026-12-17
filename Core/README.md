@@ -45,7 +45,7 @@ Sau đó thêm phiên bản trong ví dụ manifest:
 ```
 <!-- /riseon:self-install -->
 
-**Git URL:** tại **Package Manager > Add package from git URL**, dùng `https://github.com/riseongamestudio/Notifications.git?path=/Core`, với thư mục package là `Core`. **Thư mục local:** dùng `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Người phát hành đọc [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/CONTRIBUTING.md) trước khi phát hành lên registry.
+**Git URL:** tại **Package Manager > Add package from git URL**, dùng `https://github.com/riseongamestudio/Notification.git?path=/Core`, với thư mục package là `Core`. **Thư mục local:** dùng `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Người phát hành đọc [CONTRIBUTING](https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications/3.1.0/CONTRIBUTING.md) trước khi phát hành lên registry.
 
 ## Tổng quan
 
@@ -120,7 +120,7 @@ Apply ghi Assets/RiseOn/Notifications/Generated/Notifications.g.cs và asmref GU
 | [Runtime](Runtime/README.md) | Lập trình viên game: vòng đời, kết quả, quyền sở hữu, giới hạn OS |
 | [Editor](Editor/README.md) | Người author: Apply, đổi tên, thiết lập, validation |
 | [Tests](Tests/README.md) | Người kiểm thử: fixture batchmode cô lập và phạm vi kiểm tra |
-| [Generator~](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/Core/Generator~/README.md) | Người bảo trì: build DLL và NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications/3.1.0/Core/Generator~/README.md) | Người bảo trì: build DLL và NTF100 |
 
 ## Lịch sử thay đổi
 

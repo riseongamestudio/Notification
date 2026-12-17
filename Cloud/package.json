@@ -23,7 +23,7 @@
     "url": "https://github.com/riseongamestudio/Notification.git",
     "directory": "Cloud"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/v2.0.0/Cloud/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications.cloud/2.0.0/Cloud/README.md",
   "keywords": [
     "notifications",
     "push",

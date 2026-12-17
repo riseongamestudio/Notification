@@ -4,7 +4,7 @@
   "displayName": "RiseOn Notifications",
   "description": "Persistent local notification reminders for Unity",
   "unity": "6000.7",
-  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/v4.0.0/Core/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications/4.0.0/Core/README.md",
   "author": {
     "name": "RiseOn"
   },
@@ -18,7 +18,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/riseongamestudio/Notification.git"
+    "url": "https://github.com/riseongamestudio/Notification.git",
+    "directory": "Core"
   },
   "keywords": [
     "local",
