@@ -49,7 +49,7 @@ Trong Packages/manifest.json, dùng scope RiseOn com.riseon và com.google.fireb
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications.cloud":"1.0.1"}}
+{"dependencies":{"com.riseon.notifications.cloud":"2.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
