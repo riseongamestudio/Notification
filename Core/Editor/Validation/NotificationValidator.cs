@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -91,15 +91,15 @@ namespace RiseOn.Notifications.Editor {
             var id = node.serializedObject.targetObject.GetInstanceID() + ":" + node.managedReferenceId;
             if (!path.Add(id)) { issues.Add(source + ": condition cycle at " + node.propertyPath); return; }
             switch (node.managedReferenceValue) {
-                case RiseOn.Propositions.PropositionNot:
+                case RiseOn.Proposition.PropositionNot:
                     CheckCondition(node.FindPropertyRelative("proposition"), true, path, source, issues); break;
-                case RiseOn.Propositions.PropositionFormula:
+                case RiseOn.Proposition.PropositionFormula:
                     var connective = node.FindPropertyRelative("connective"); if (connective?.managedReferenceValue == null) issues.Add(source + ": Formula connective is missing.");
                     var operands = node.FindPropertyRelative("operands.items");
                     if (operands == null || operands.arraySize is 0) issues.Add(source + ": Formula operands are missing.");
                     else for (var i = 0; i < operands.arraySize; i++) CheckCondition(operands.GetArrayElementAtIndex(i).FindPropertyRelative("value"), true, path, source, issues);
                     break;
-                case RiseOn.Propositions.PropositionExternal:
+                case RiseOn.Proposition.PropositionExternal:
                     var asset = node.FindPropertyRelative("source.value")?.objectReferenceValue;
                     if (asset == null) issues.Add(source + ": External source is missing.");
                     else {

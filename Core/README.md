@@ -1,4 +1,4 @@
-# RiseOn Notifications
+﻿# RiseOn Notifications
 
 Gói dành cho lập trình viên game cần lịch nhắc cục bộ và các mốc thời gian được lưu bền vững theo trạng thái. Gói khôi phục lời nhắc qua các lần khởi động, chỉ gửi lịch tới hệ điều hành khi ứng dụng chuyển xuống nền và gỡ lịch do mình sở hữu khi người chơi quay lại. Android/iOS dùng Unity Mobile Notifications 2.5.0; Editor dùng mô phỏng. Người kiểm thử chọn Allow/Don't allow trong hộp thoại quyền UI Toolkit của Editor. Lập trình viên đặt thứ tự hiển thị của Editor tại Permission (mặc định 31600, thuộc dải mô phỏng giao diện native); hệ điều hành quyết định thứ tự và giao diện trên thiết bị thật. Hộp thoại Editor theo skin hiện tại, không tạo EventSystem và không có View Prefab vì không xuất hiện trong bản build thật.
 
@@ -17,15 +17,15 @@ Gói dành cho lập trình viên game cần lịch nhắc cục bộ và các m
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| Unity 6000.3 | Cài bằng Unity Hub | Editor và Player Android/iOS |
+| Unity 6000.7 | Cài bằng Unity Hub | Editor và Player Android/iOS |
 | Odin Inspector | Cài tay SDK có license từ Asset Store | Authoring và điều kiện biên dịch assembly RiseOn |
 | com.unity.modules.uielements 1.0.0 | Module Unity tự cài qua package.json | Mô phỏng hộp thoại quyền trong Editor |
 | com.unity.mobile.notifications 2.5.0 | UPM tự cài qua package.json | Lập lịch native, quyền, channel, icon và khôi phục sau reboot |
-| com.riseon.bootstrapper 4.0.2 | Tự cài qua package.json từ registry RiseOn | NotificationSdk.Boot |
+| com.riseon.bootstrap 4.0.2 | Tự cài qua package.json từ registry RiseOn | NotificationSdk.Boot |
 | com.riseon.debug 3.0.3 | Tự cài qua package.json từ registry RiseOn | Lệnh ngoài Final và contract build |
-| com.riseon.propositions 2.1.2 | Tự cài qua package.json từ registry RiseOn | Điều kiện rule lúc chạy |
-| com.riseon.utils 6.1.3 | Tự cài qua package.json từ registry RiseOn | Điều khiển Settings và CodeRename |
-| com.riseon.serializables 3.0.1 | Tự cài qua package.json từ registry RiseOn | Authoring Proposition |
+| com.riseon.proposition 4.0.4 | Tự cài qua package.json từ registry RiseOn | Điều kiện rule lúc chạy |
+| com.riseon.core 6.1.3 | Tự cài qua package.json từ registry RiseOn | Điều khiển Settings và CodeRename |
+| com.riseon.serialization 3.0.1 | Tự cài qua package.json từ registry RiseOn | Authoring Proposition |
 
 Cài các phụ thuộc qua package.json. Biên dịch thành công không thay thế việc kiểm chứng thông báo được giao trên thiết bị thật.
 
@@ -41,11 +41,11 @@ Sau đó thêm phiên bản trong ví dụ manifest:
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"3.1.1"}}
+{"dependencies":{"com.riseon.notifications":"4.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
-**Git URL:** tại **Package Manager > Add package from git URL**, dùng `https://github.com/riseongamestudio/Notifications.git?path=/Core`, với thư mục package là `Core`. **Thư mục local:** dùng `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Người phát hành đọc [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/CONTRIBUTING.md) trước khi phát hành lên registry.
+**Git URL:** tại **Package Manager > Add package from git URL**, dùng `https://github.com/riseongamestudio/Notification.git?path=/Core`, với thư mục package là `Core`. **Thư mục local:** dùng `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Người phát hành đọc [CONTRIBUTING](https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications/3.1.0/CONTRIBUTING.md) trước khi phát hành lên registry.
 
 ## Tổng quan
 
@@ -120,7 +120,7 @@ Apply ghi Assets/RiseOn/Notifications/Generated/Notifications.g.cs và asmref GU
 | [Runtime](Runtime/README.md) | Lập trình viên game: vòng đời, kết quả, quyền sở hữu, giới hạn OS |
 | [Editor](Editor/README.md) | Người author: Apply, đổi tên, thiết lập, validation |
 | [Tests](Tests/README.md) | Người kiểm thử: fixture batchmode cô lập và phạm vi kiểm tra |
-| [Generator~](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/Core/Generator~/README.md) | Người bảo trì: build DLL và NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications/3.1.0/Core/Generator~/README.md) | Người bảo trì: build DLL và NTF100 |
 
 ## Lịch sử thay đổi
 

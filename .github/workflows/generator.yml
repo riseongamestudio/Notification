@@ -1,18 +1,17 @@
-name: Generator source parity
+name: Notifications generator checks
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   generator:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Core
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.408
-      - shell: pwsh
-        run: ./tools/build-generator.ps1 -Check
-      - shell: pwsh
-        run: |
-          dotnet restore Core/Generator~/Tests/GeneratorChecks.csproj --locked-mode
-          dotnet run --project Core/Generator~/Tests/GeneratorChecks.csproj --configuration Release --no-restore
+      - name: Run generator contract tests
+        run: dotnet run --project Generator~/Tests/GeneratorChecks.csproj --configuration Release

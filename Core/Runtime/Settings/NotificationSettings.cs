@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using RiseOn.Bootstrapper;
-using RiseOn.Propositions;
-using RiseOn.Utils;
+using RiseOn.Bootstrap;
+using RiseOn.Proposition;
+using RiseOn.Core;
 using Sirenix.OdinInspector;
 using UnityEngine;
 namespace RiseOn.Notifications {

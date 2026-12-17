@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Threading.Tasks;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using UnityEngine;
 namespace RiseOn.Notifications {
     internal sealed class NotificationHost : MonoBehaviour {

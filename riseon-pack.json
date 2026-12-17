@@ -1,6 +1,6 @@
-{
+﻿{
   "schemaVersion": 1,
-  "repository": "riseongamestudio/Notifications",
+  "repository": "riseongamestudio/Notification",
   "packages": [
     {
       "name": "com.riseon.notifications",

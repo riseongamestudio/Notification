@@ -2,7 +2,7 @@
 using System.IO;
 using System.Linq;
 using RiseOn.Firebase.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 

@@ -1,14 +1,14 @@
-{
+﻿{
   "name": "RiseOn.Notifications.Tests",
   "rootNamespace": "RiseOn.Notifications.Tests",
   "references": [
     "RiseOn.Notifications",
     "RiseOn.Notifications.Editor",
-    "RiseOn.Propositions",
-    "RiseOn.Serializables",
-    "RiseOn.Utils.Editor",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Bootstrapper.Testing",
+    "RiseOn.Proposition",
+    "RiseOn.Serialization",
+    "RiseOn.Core.Editor",
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Testing",
     "Unity.Notifications"
   ],
   "defineConstraints": [

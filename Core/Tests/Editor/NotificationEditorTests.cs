@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using RiseOn.Notifications.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Notifications.Tests {
@@ -341,7 +341,7 @@ namespace RiseOn.Notifications.Tests {
         }
         [Test] public void ValidatorAllowsNullRootAndRejectsMissingStandardNodeChildren() {
             var settings = NotificationProjectSettings.Find(); var rule = new NotificationRule { type = settings.data.definitions[0], hours = new() { 24 } }; settings.data.rules.Add(rule);
-            try { Assert.That(NotificationValidator.Issues(settings, false), Is.Empty); rule.condition = new RiseOn.Propositions.PropositionNot(); Assert.That(NotificationValidator.Issues(settings, false).Any(x => x.Contains("missing operand")), Is.True); }
+            try { Assert.That(NotificationValidator.Issues(settings, false), Is.Empty); rule.condition = new RiseOn.Proposition.PropositionNot(); Assert.That(NotificationValidator.Issues(settings, false).Any(x => x.Contains("missing operand")), Is.True); }
             finally { settings.data.rules.Remove(rule); }
         }
     }
