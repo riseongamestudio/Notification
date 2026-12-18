@@ -1,3 +1,3 @@
-﻿#if !ODIN_INSPECTOR
-#error RiseOn.Notifications.Cloud needs Odin Inspector. Install it from the Asset Store.
+#if !ODIN_INSPECTOR_4
+#error RiseOn.Notification.Cloud needs Odin Inspector. Install it from the Asset Store.
 #endif

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal readonly struct PushProject {
         internal readonly string id, androidApp, iosApp, account, accessProblem;
         internal readonly bool supportsMessaging;

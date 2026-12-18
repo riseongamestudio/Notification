@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     /// <summary>A notification type ID declared in Notifications Cloud settings.</summary>
     public readonly struct PushTypeKey : IEquatable<PushTypeKey> {
         public string Id { get; }

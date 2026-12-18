@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -8,11 +8,11 @@ using UnityEngine.TestTools;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NUnit.Framework;
-using RiseOn.Bootstrapper;
-using RiseOn.Notifications.Cloud.Editor;
+using RiseOn.Bootstrap;
+using RiseOn.Notification.Cloud.Editor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Tests {
+namespace RiseOn.Notification.Cloud.Tests {
     public sealed class PushTests {
         private PushSettings settings;
         private string statePath;
@@ -309,7 +309,7 @@ namespace RiseOn.Notifications.Cloud.Tests {
         public void BuildMetadataAndExportClearAnalyticsSuppressionWhenCloudIsDisabled() {
             settings.useAccentColor = true;
             var enabled = PushBuildSetup.Manifest(settings);
-            Assert.That(enabled, Does.Contain("android.permission.POST_NOTIFICATIONS").And.Contain("com.riseon.notifications.cloud"));
+            Assert.That(enabled, Does.Contain("android.permission.POST_NOTIFICATIONS").And.Contain("com.riseon.notification.cloud"));
             Assert.That(enabled, Does.Contain("@drawable/riseon_notification_small").And.Contain("@color/riseon_notifications_cloud_accent"));
             Assert.That(enabled, Does.Contain("firebase_analytics_collection_enabled\" android:value=\"false\""));
             Assert.That(enabled, Does.Contain(PushBuildSetup.ActivityMetadata).And.Contain("com.google.firebase.MessagingUnityPlayerActivity"));

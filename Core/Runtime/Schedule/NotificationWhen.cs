@@ -1,5 +1,5 @@
-﻿using System;
-namespace RiseOn.Notifications {
+using System;
+namespace RiseOn.Notification {
     public readonly struct NotificationWhen {
         private readonly DateTimeOffset at;
         private readonly DateTime local;

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
-using RiseOn.Notifications;
-using RiseOn.Notifications.Editor;
+using RiseOn.Notification;
+using RiseOn.Notification.Editor;
 using UnityEditor;
 using UnityEngine;
 using Sirenix.OdinInspector.Editor;

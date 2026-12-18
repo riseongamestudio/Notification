@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NativeOpen { internal string payload, native; internal RemoteNotificationResponse remote; }
     internal interface INotificationBackend {
         NotificationSource Source { get; }
@@ -18,7 +18,7 @@ namespace RiseOn.Notifications {
         void OpenSettings();
     }
     internal static class NotificationPlatform {
-        internal const string Channel = "com.riseon.notifications.reminders";
+        internal const string Channel = "com.riseon.notification.reminders";
         internal const string SmallIcon = NotificationAndroidChannels.SmallIcon;
         internal const string LargeIcon = "riseon_notification_large";
         internal static Func<NotificationHost, INotificationBackend> android, ios, editor;

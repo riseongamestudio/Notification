@@ -1,19 +1,19 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
-using RiseOn.Utils;
-using RiseOn.Utils.Editor;
+using RiseOn.Core;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using UnityEditor;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal sealed class NotificationProjectSettings : ScriptableObject {
         internal const string Folder = "Assets/RiseOn/Notifications";
         internal const string Path = Folder + "/Editor/Notifications.asset";
         [SerializeField] internal string outputNamespace = "Game", outputAssembly = "Assembly-CSharp";
         [SerializeField, HideInInspector] internal NotificationSettings data;
         internal static NotificationProjectSettings Find() {
-            var paths = AssetFindUtils.Paths("t:NotificationProjectSettings").ToArray();
+            var paths = AssetFindUtility.Paths("t:NotificationProjectSettings").ToArray();
             if (paths.Length > 1) throw new InvalidOperationException("Multiple Notifications authoring assets: " + string.Join(", ", paths));
             return paths.Length is 0 ? null : AssetDatabase.LoadAssetAtPath<NotificationProjectSettings>(paths[0]);
         }

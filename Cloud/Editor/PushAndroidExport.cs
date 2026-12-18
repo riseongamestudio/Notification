@@ -1,9 +1,9 @@
-﻿using System.IO;
+using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using UnityEditor.Build;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static class PushAndroidExport {
         private const string Generated = "RiseOn Notifications Cloud";
         private static readonly XNamespace android = "http://schemas.android.com/apk/res/android";

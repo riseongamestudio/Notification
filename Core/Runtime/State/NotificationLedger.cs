@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     [Serializable] internal sealed class NotificationLedger {
         public int version = 1;
         public int nextAndroid = -2;

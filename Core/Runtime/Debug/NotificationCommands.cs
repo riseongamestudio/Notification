@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RiseOn.Debug;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal static partial class NotificationCommands {
         private static DebugResult Available() { return NotificationSdk.Snapshot?.Ready is true ? DebugResult.Success() : DebugResult.Unavailable("Notifications Boot is not ready."); }
         private static DebugResult HasTypes() { var result = Available(); return result.Outcome is DebugOutcome.Succeeded && NotificationSettings.Current.definitions.Count is 0 ? DebugResult.Unavailable("No notification types. Configure and Apply in Project Settings.") : result; }

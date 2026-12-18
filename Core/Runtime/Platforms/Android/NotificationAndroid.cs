@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using Unity.Notifications.Android;
 using UnityEngine;
 [assembly: UnityEngine.Scripting.AlwaysLinkAssembly]
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationAndroid : INotificationBackend {
         private readonly NotificationHost host;
         internal NotificationAndroid(NotificationHost host) { this.host = host; }

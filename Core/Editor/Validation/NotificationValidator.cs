@@ -1,15 +1,15 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Compilation;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal sealed class NotificationValidator : IPreprocessBuildWithReport {
         public int callbackOrder => -100;
         public void OnPreprocessBuild(BuildReport report) {
@@ -36,9 +36,9 @@ namespace RiseOn.Notifications.Editor {
             else {
                 if (settings.outputAssembly is not "Assembly-CSharp" && (string.IsNullOrEmpty(asmdef) || !asmdef.Replace('\\', '/').StartsWith("Assets/", StringComparison.Ordinal))) issues.Add("Choose a game assembly defined under Assets: " + asmdef);
                 // Unity resolves both name and GUID asmdef references in this graph.
-                if (!output.assemblyReferences.Any(x => x.name is "RiseOn.Notifications")) issues.Add("Generated output assembly " + settings.outputAssembly + " (" + (string.IsNullOrEmpty(asmdef) ? "predefined assembly" : asmdef) + ") must directly reference RiseOn.Notifications. Add that reference in the assembly definition Inspector before Apply.");
+                if (!output.assemblyReferences.Any(x => x.name is "RiseOn.Notification")) issues.Add("Generated output assembly " + settings.outputAssembly + " (" + (string.IsNullOrEmpty(asmdef) ? "predefined assembly" : asmdef) + ") must directly reference RiseOn.Notification. Add that reference in the assembly definition Inspector before Apply.");
             }
-            var catalogs = AssetFindUtils.Paths("t:NotificationSettings").Where(x => x.Replace('\\', '/').Contains("/Resources/") && System.IO.Path.GetFileNameWithoutExtension(x) is NotificationSettings.ResourceName).ToArray();
+            var catalogs = AssetFindUtility.Paths("t:NotificationSettings").Where(x => x.Replace('\\', '/').Contains("/Resources/") && System.IO.Path.GetFileNameWithoutExtension(x) is NotificationSettings.ResourceName).ToArray();
             if (catalogs.Length > 1) issues.Add("Keep one runtime Notifications catalog: " + string.Join(", ", catalogs));
             if (!File.Exists(NotificationCompiler.Input) && AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == settings.outputAssembly)?.GetType(settings.outputNamespace + ".Notifications") != null) issues.Add("The selected output type already exists. Choose a different game namespace before Apply.");
             var definitions = settings.data.definitions;
@@ -88,22 +88,22 @@ namespace RiseOn.Notifications.Editor {
         private static void CheckCondition(SerializedProperty node, bool required, HashSet<string> path, string source, List<string> issues) {
             if (node == null) { issues.Add(source + ": missing serialized condition structure."); return; }
             if (node.managedReferenceValue == null) { if (required) issues.Add(source + ": missing operand at " + node.propertyPath); return; }
-            var id = node.serializedObject.targetObject.GetInstanceID() + ":" + node.managedReferenceId;
+            var id = node.serializedObject.targetObject.GetEntityId() + ":" + node.managedReferenceId;
             if (!path.Add(id)) { issues.Add(source + ": condition cycle at " + node.propertyPath); return; }
             switch (node.managedReferenceValue) {
-                case RiseOn.Propositions.PropositionNot:
+                case RiseOn.Proposition.PropositionNot:
                     CheckCondition(node.FindPropertyRelative("proposition"), true, path, source, issues); break;
-                case RiseOn.Propositions.PropositionFormula:
+                case RiseOn.Proposition.PropositionFormula:
                     var connective = node.FindPropertyRelative("connective"); if (connective?.managedReferenceValue == null) issues.Add(source + ": Formula connective is missing.");
                     var operands = node.FindPropertyRelative("operands.items");
                     if (operands == null || operands.arraySize is 0) issues.Add(source + ": Formula operands are missing.");
                     else for (var i = 0; i < operands.arraySize; i++) CheckCondition(operands.GetArrayElementAtIndex(i).FindPropertyRelative("value"), true, path, source, issues);
                     break;
-                case RiseOn.Propositions.PropositionExternal:
+                case RiseOn.Proposition.PropositionExternal:
                     var asset = node.FindPropertyRelative("source.value")?.objectReferenceValue;
                     if (asset == null) issues.Add(source + ": External source is missing.");
                     else {
-                        var key = "asset:" + asset.GetInstanceID();
+                        var key = "asset:" + asset.GetEntityId();
                         if (!path.Add(key)) issues.Add(source + ": External asset cycle.");
                         else {
                             var serialized = new SerializedObject(asset); var proposition = serialized.FindProperty("proposition");

@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using RiseOn.Debug;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Debug {
+namespace RiseOn.Notification.Cloud.Debug {
     internal static partial class PushCommands {
         [DebugAction("Show push status", Category = "Notifications Cloud")]
         private static DebugResult Status() {

@@ -1,10 +1,10 @@
-﻿using System.Collections;
+using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Notifications.Tests {
+namespace RiseOn.Notification.Tests {
     public class NotificationPermissionTests {
         [UnityTest]
         public IEnumerator PermissionWaitsForChoiceAndUsesConfiguredPanelWithoutEventSystem() {

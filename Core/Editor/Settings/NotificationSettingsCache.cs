@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     // This read model belongs only to the open page. Compiler/build validation stays uncached.
     internal sealed class NotificationSettingsCache : IDisposable {
         internal sealed class Snapshot {
@@ -17,7 +17,7 @@ namespace RiseOn.Notifications.Editor {
             internal string Error;
             internal Texture2D SmallIcon, LargeIcon;
         }
-        private readonly Dictionary<int, (Object Target, int Dirty)> watched = new();
+        private readonly Dictionary<string, (Object Target, int Dirty)> watched = new();
         private readonly HashSet<string> paths = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, (long Ticks, long Length)> files = new();
         private Snapshot snapshot;
@@ -66,12 +66,12 @@ namespace RiseOn.Notifications.Editor {
             if (changes.Any(x => Tracked(x.currentValue?.target) || Tracked(x.previousValue?.target))) Invalidate();
             return changes;
         }
-        private bool Tracked(Object target) => target != null && (watched.ContainsKey(target.GetInstanceID()) || paths.Contains(AssetDatabase.GetAssetPath(target)));
+        private bool Tracked(Object target) => target != null && (watched.ContainsKey(Key(target)) || paths.Contains(AssetDatabase.GetAssetPath(target)));
         private void ObjectChanged(ref ObjectChangeEventStream stream) {
             for (int i = 0; i < stream.length; i++) {
                 if (stream.GetEventType(i) != ObjectChangeKind.ChangeAssetObjectProperties) continue;
                 stream.GetChangeAssetObjectPropertiesEvent(i, out var change);
-                if (watched.ContainsKey(change.instanceId) || Tracked(EditorUtility.InstanceIDToObject(change.instanceId))) { Invalidate(); return; }
+                if (watched.ContainsKey(change.entityId.ToString()) || Tracked(EditorUtility.EntityIdToObject(change.entityId))) { Invalidate(); return; }
             }
         }
         // Cheap dirty counts/file metadata run on Editor update, never from OnGUI. No hash or discovery here.
@@ -82,12 +82,13 @@ namespace RiseOn.Notifications.Editor {
         }
         private void Watch(Object target) {
             if (target == null) return;
-            watched[target.GetInstanceID()] = (target, EditorUtility.GetDirtyCount(target));
+            watched[Key(target)] = (target, EditorUtility.GetDirtyCount(target));
             var path = AssetDatabase.GetAssetPath(target);
             if (string.IsNullOrEmpty(path)) return;
             paths.Add(path);
             foreach (var dependency in AssetDatabase.GetDependencies(path, true)) paths.Add(dependency);
         }
+        private static string Key(Object target) => target == null ? string.Empty : target.GetEntityId().ToString();
         private static (long Ticks, long Length) Version(string path) {
             var file = new FileInfo(path); return file.Exists ? (file.LastWriteTimeUtc.Ticks, file.Length) : (0, -1);
         }

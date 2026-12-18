@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     internal sealed class PushSession : IDisposable {
         private readonly CancellationTokenSource lifetime = new();
         private readonly PushInstallation installation;

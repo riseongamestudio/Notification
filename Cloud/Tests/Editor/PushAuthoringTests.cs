@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Notifications.Cloud.Editor;
+using RiseOn.Notification.Cloud.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Tests {
+namespace RiseOn.Notification.Cloud.Tests {
     public sealed class PushAuthoringTests {
         [TestCase(false, false)]
         [TestCase(true, false)]
@@ -121,7 +121,7 @@ namespace RiseOn.Notifications.Cloud.Tests {
                 var changed = mutation switch {
                     "comment" => source.Replace("    public static readonly", "    // public static readonly"),
                     "initializer" => source.Replace("new(\"event\")", "new(\"another\")"),
-                    "gate" => source.Replace("#if ODIN_INSPECTOR", "#if NEVER_DEFINED"),
+                    "gate" => source.Replace("#if ODIN_INSPECTOR_4", "#if NEVER_DEFINED"),
                     _ => throw new ArgumentOutOfRangeException(nameof(mutation))
                 };
                 PushKeys.Write(changed);

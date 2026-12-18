@@ -1,5 +1,5 @@
-﻿using System;
-namespace RiseOn.Notifications {
+using System;
+namespace RiseOn.Notification {
     /// <summary>A pure, synchronous game predicate for one resolved rule target. Null means unconditional.</summary>
     public interface INotificationTargetCondition {
         bool Evaluate(NotificationTargetContext target);

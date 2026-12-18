@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     public static class NotificationSdk {
         public static Notification Boot { get; } = new();
         private static NotificationSession session;

@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     /// <summary>Android channel and icon conventions shared by local and remote notifications.</summary>
     public static class NotificationAndroidChannels {
         public const string SmallIcon = "riseon_notification_small";

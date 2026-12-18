@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $version = & $Dotnet --version
 if ($LASTEXITCODE -ne 0 -or $version -ne '8.0.408') { throw "Generator builds require .NET SDK 8.0.408; selected '$version'." }
-& $Dotnet build "$root/Core/Generator~/RiseOn.Notifications.Generator.csproj" -c Release --nologo /p:RestoreLockedMode=true /p:PathMap="$root=/_/Notifications"
+& $Dotnet build "$root/Core/Generator~/RiseOn.Notification.Generator.csproj" -c Release --nologo /p:RestoreLockedMode=true /p:PathMap="$root=/_/Notifications"
 if ($LASTEXITCODE -ne 0) { throw 'Generator build failed.' }
 $built = "$root/Core/Generator~/bin/Release/netstandard2.0/RiseOnNotificationsGenerator.dll"
 $output = "$root/Core/Analyzer/RiseOnNotificationsGenerator.dll"

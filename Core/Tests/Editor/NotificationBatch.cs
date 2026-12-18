@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -8,8 +8,8 @@ using UnityEditor.Scripting.ScriptCompilation;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using RiseOn.Notifications.Editor;
-namespace RiseOn.Notifications.Tests {
+using RiseOn.Notification.Editor;
+namespace RiseOn.Notification.Tests {
     public static class NotificationBatch {
         public static void Prepare() {
             var settings = NotificationProjectSettings.Find() ?? NotificationProjectSettings.Create();
@@ -41,9 +41,9 @@ namespace RiseOn.Notifications.Tests {
             foreach (var target in new[] { BuildTarget.Android, BuildTarget.iOS }) {
                 var group = BuildPipeline.GetBuildTargetGroup(target);
                 var output = "Library/NotificationsCompile/" + target; Directory.CreateDirectory(output);
-                var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = group, extraScriptingDefines = new[] { "ODIN_INSPECTOR" } }, output);
+                var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = group, extraScriptingDefines = new[] { "ODIN_INSPECTOR_4" } }, output);
                 lines.Add(target + ": assemblies=" + result.assemblies.Count);
-                if (!result.assemblies.Any(x => x.EndsWith("RiseOn.Notifications.dll", StringComparison.Ordinal))) throw new BuildFailedException("Notifications runtime was not compiled for " + target);
+                if (!result.assemblies.Any(x => x.EndsWith("RiseOn.Notification.dll", StringComparison.Ordinal))) throw new BuildFailedException("Notifications runtime was not compiled for " + target);
             }
             File.WriteAllLines("Library/notifications-player-compile.txt", lines);
         }
@@ -57,11 +57,11 @@ namespace RiseOn.Notifications.Tests {
             var importer = (TextureImporter)AssetImporter.GetAtPath("Assets/NotificationsBuildFixture/small.png"); importer.isReadable = true; importer.SaveAndReimport();
             NotificationSetup.Bind(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/NotificationsBuildFixture/small.png"), false);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); EditorSceneManager.SaveScene(scene, "Assets/NotificationsBuildFixture/Test.unity");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target)), "com.riseon.notifications.fixture");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target)), "com.riseon.notification.fixture");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target)), ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target)), ManagedStrippingLevel.Minimal);
             if (target is BuildTarget.Android) { PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minifyRelease = true; }
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/NotificationsBuildFixture/Test.unity" }, target = target, locationPathName = output, extraScriptingDefines = new[] { "ODIN_INSPECTOR" } });
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/NotificationsBuildFixture/Test.unity" }, target = target, locationPathName = output, extraScriptingDefines = new[] { "ODIN_INSPECTOR_4" } });
             File.WriteAllText("Library/notifications-build-" + target + ".txt", report.summary.result + " errors=" + report.summary.totalErrors);
             if (report.summary.result is not BuildResult.Succeeded) throw new BuildFailedException("Notifications fixture " + target + " build failed.");
         }

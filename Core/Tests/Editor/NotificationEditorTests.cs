@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RiseOn.Notifications.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Notification.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
-namespace RiseOn.Notifications.Tests {
+namespace RiseOn.Notification.Tests {
     public class NotificationEditorTests {
         [Test]
         public void ForegroundPushQueuedBeforeCloudSubscriptionIsDeliveredAfterSubscription() {
@@ -145,7 +145,7 @@ namespace RiseOn.Notifications.Tests {
             const string folder = "Assets/NotificationsAssemblyProbe";
             var settings = NotificationProjectSettings.Find(); var previous = settings.outputAssembly;
             Directory.CreateDirectory(folder);
-            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notifications\"],\"defineConstraints\":[\"ODIN_INSPECTOR\"]}");
+            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notification\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4\"]}");
             AssetDatabase.ImportAsset(folder + "/Game.NotificationsProbe.asmdef");
             try {
                 settings.outputAssembly = "Game.NotificationsProbe";
@@ -263,7 +263,7 @@ namespace RiseOn.Notifications.Tests {
             var folder = "Assets/NotificationsAssemblyProbe"; var assembly = "NotificationsAssemblyProbe";
             var input = File.ReadAllBytes(NotificationCompiler.Input); var catalog = File.ReadAllBytes(NotificationCompiler.Catalog); var snapshot = File.ReadAllBytes(NotificationCompiler.Snapshot); var output = File.ReadAllBytes(NotificationCompiler.OutputPath(settings));
             Directory.CreateDirectory(folder);
-            var reference = guid ? "GUID:" + AssetDatabase.AssetPathToGUID(UnityEditor.Compilation.CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName("RiseOn.Notifications")) : "RiseOn.Notifications";
+            var reference = guid ? "GUID:" + AssetDatabase.AssetPathToGUID(UnityEditor.Compilation.CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName("RiseOn.Notification")) : "RiseOn.Notification";
             File.WriteAllText(folder + "/Probe.asmdef", "{\"name\":\"" + assembly + "\",\"references\":[" + (referenced ? "\"" + reference + "\"" : "") + "]}");
             File.WriteAllText(folder + "/Marker.cs", "internal class NotificationsAssemblyProbeMarker {} "); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             try {
@@ -272,7 +272,7 @@ namespace RiseOn.Notifications.Tests {
                 var issues = NotificationValidator.Issues(settings, false);
                 if (referenced) Assert.That(issues, Is.Empty);
                 else {
-                    Assert.That(issues.Any(x => x.Contains("must directly reference RiseOn.Notifications") && x.Contains(folder + "/Probe.asmdef")), Is.True);
+                    Assert.That(issues.Any(x => x.Contains("must directly reference RiseOn.Notification") && x.Contains(folder + "/Probe.asmdef")), Is.True);
                     Assert.Throws<InvalidOperationException>(() => NotificationCompiler.Apply(settings));
                     Assert.That(File.ReadAllBytes(NotificationCompiler.OutputPath(settings)), Is.EqualTo(output));
                     Assert.That(File.ReadAllBytes(NotificationCompiler.Input), Is.EqualTo(input)); Assert.That(File.ReadAllBytes(NotificationCompiler.Catalog), Is.EqualTo(catalog)); Assert.That(File.ReadAllBytes(NotificationCompiler.Snapshot), Is.EqualTo(snapshot));
@@ -341,7 +341,7 @@ namespace RiseOn.Notifications.Tests {
         }
         [Test] public void ValidatorAllowsNullRootAndRejectsMissingStandardNodeChildren() {
             var settings = NotificationProjectSettings.Find(); var rule = new NotificationRule { type = settings.data.definitions[0], hours = new() { 24 } }; settings.data.rules.Add(rule);
-            try { Assert.That(NotificationValidator.Issues(settings, false), Is.Empty); rule.condition = new RiseOn.Propositions.PropositionNot(); Assert.That(NotificationValidator.Issues(settings, false).Any(x => x.Contains("missing operand")), Is.True); }
+            try { Assert.That(NotificationValidator.Issues(settings, false), Is.Empty); rule.condition = new RiseOn.Proposition.PropositionNot(); Assert.That(NotificationValidator.Issues(settings, false).Any(x => x.Contains("missing operand")), Is.True); }
             finally { settings.data.rules.Remove(rule); }
         }
     }

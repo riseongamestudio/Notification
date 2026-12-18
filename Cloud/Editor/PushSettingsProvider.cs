@@ -1,17 +1,17 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RiseOn.Firebase.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static partial class PushSettingsProvider {
         private const string Page = "Project/RiseOn/Notifications/Cloud";
         private const string FirebasePage = "Project/RiseOn/Firebase";
-        private const string RuntimeSection = "RiseOn.Notifications.Cloud.Runtime";
-        private const string BuildSection = "RiseOn.Notifications.Cloud.Build";
+        private const string RuntimeSection = "RiseOn.Notification.Cloud.Runtime";
+        private const string BuildSection = "RiseOn.Notification.Cloud.Build";
         private static readonly (string, string)[] environments = { ("QA", "qa"), ("Production", "prod") };
         private static readonly (string, int)[] targets = { ("Android", 0), ("iOS", 1) };
         private static int targetIndex;

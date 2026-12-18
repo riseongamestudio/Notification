@@ -65,8 +65,8 @@ namespace Sirenix.OdinInspector.Editor {
         public void Draw() => DrawPropertyLayout(null);
     }
 }
-namespace RiseOn.Notifications {  internal sealed class NotificationSettings : UnityEngine.Object { public List<UnityEngine.Object> definitions = new(); } internal static class NotificationPlatform { public const string SmallIcon = "small", LargeIcon = "large"; } }
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification {  internal sealed class NotificationSettings : UnityEngine.Object { public List<UnityEngine.Object> definitions = new(); } internal static class NotificationPlatform { public const string SmallIcon = "small", LargeIcon = "large"; } }
+namespace RiseOn.Notification.Editor {
     internal class NotificationProjectSettings : UnityEngine.Object {
         internal NotificationSettings data = new(); internal static NotificationProjectSettings current; internal static int finds; internal static bool fail;
         internal static NotificationProjectSettings Find() { finds++; if (fail) throw new Exception("duplicate settings"); return current; }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,14 +6,14 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
-using RiseOn.Notifications.Generation;
-namespace RiseOn.Notifications.Generator {
+using RiseOn.Notification.Generation;
+namespace RiseOn.Notification.Generator {
     [Generator]
     public sealed class NotificationGenerator : ISourceGenerator {
         private static readonly DiagnosticDescriptor invalid = new("NTF001", "Invalid Notifications catalog", "{0}", "Notifications", DiagnosticSeverity.Error, true);
         public void Initialize(GeneratorInitializationContext context) { }
         public void Execute(GeneratorExecutionContext context) {
-            if (context.Compilation.GetTypeByMetadataName("RiseOn.Notifications.NotificationType") == null) return;
+            if (context.Compilation.GetTypeByMetadataName("RiseOn.Notification.NotificationType") == null) return;
             var inputs = context.AdditionalFiles.Where(x => Path.GetFileName(x.Path) is "Notifications.RiseOnNotificationsGenerator.additionalfile").ToArray();
             if (inputs.Length is 0) return;
             if (inputs.Length is not 1) { Error(context, "Use one Notifications generated input."); return; }

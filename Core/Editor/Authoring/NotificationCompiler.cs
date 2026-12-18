@@ -1,16 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using RiseOn.Utils.Editor;
-using RiseOn.Notifications.Generation;
+using RiseOn.Core.Editor;
+using RiseOn.Notification.Generation;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Compilation;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal static class NotificationCompiler {
         internal const string Input = "Assets/RiseOn/Notifications/Generated/Notifications.RiseOnNotificationsGenerator.additionalfile";
         internal const string Catalog = "Assets/RiseOn/Notifications/Resources/RiseOnNotificationCatalog.asset";
@@ -140,7 +140,7 @@ namespace RiseOn.Notifications.Editor {
             if (old.TryGetValue(definition.guid, out var key)) {
                 var plan = CodeRename.Preview(OutputType(settings), new[] { (key, "__DeletedNotification" + definition.guid) }); found.AddRange(plan.Paths);
             }
-            foreach (var path in AssetFindUtils.Paths("t:Object").Where(x => x.StartsWith("Assets/", StringComparison.Ordinal) && !x.EndsWith(".cs", StringComparison.Ordinal) && x is not NotificationProjectSettings.Path && x is not Catalog && !x.StartsWith(NotificationProjectSettings.Folder + "/Editor/Definitions/", StringComparison.Ordinal))) {
+            foreach (var path in AssetFindUtility.Paths("t:Object").Where(x => x.StartsWith("Assets/", StringComparison.Ordinal) && !x.EndsWith(".cs", StringComparison.Ordinal) && x is not NotificationProjectSettings.Path && x is not Catalog && !x.StartsWith(NotificationProjectSettings.Folder + "/Editor/Definitions/", StringComparison.Ordinal))) {
                 if (AssetDatabase.GetDependencies(path, false).Contains(AssetDatabase.GetAssetPath(definition))) found.Add(path);
             }
             return found.Distinct().ToArray();

@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Notifications.Cloud.Editor;
+using RiseOn.Notification.Cloud.Editor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Tests {
+namespace RiseOn.Notification.Cloud.Tests {
     public sealed class PushSenderTests {
         private PushSettings settings;
         private PushDraft draft;

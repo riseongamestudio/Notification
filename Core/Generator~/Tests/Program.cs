@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -7,15 +7,15 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
-using RiseOn.Notifications.Generator;
+using RiseOn.Notification.Generator;
 internal static class Program {
     private static int checks;
     private static MetadataReference[] framework;
-    private const string Stub = "namespace RiseOn.Notifications { public readonly struct NotificationType { public NotificationType(string s) {} } public static class NotificationSdk {} }";
+    private const string Stub = "namespace RiseOn.Notification { public readonly struct NotificationType { public NotificationType(string s) {} } public static class NotificationSdk {} }";
     private static async Task<int> Main() {
         try {
             framework = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator).Select(x => MetadataReference.CreateFromFile(x)).ToArray();
-            var pack = Reference("RiseOn.Notifications", Stub);
+            var pack = Reference("RiseOn.Notification", Stub);
             var native = Reference("Unity.Notifications.Android", "namespace Unity.Notifications.Android { public static class AndroidNotificationCenter { public static int Status => 0; public static int Id; public static void CancelAllNotifications() {} public static event System.Action Received; } public class AndroidNotification { public AndroidNotification() {} } } namespace Unity.Notifications { public static class NotificationCenter { public static void OpenSettings() {} } } namespace Unity.Notifications.iOS { public static class iOSNotificationCenter { public static void RemoveAllDeliveredNotifications() {} } }");
             var head = "V|1\nH|" + new string('a', 64) + "\nA|Game\nN|GameApi\n";
             string a = "T|00000000000000000000000000000002|Energy\n", b = "T|00000000000000000000000000000001|Generic\n";
@@ -23,7 +23,7 @@ internal static class Program {
             Check(!CSharpSyntaxTree.ParseText(good.Source).GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.FieldDeclarationSyntax>().Any(), "no generated fields without Odin");
             var gated = CSharpCompilation.Create("WithoutOdin", new[] { CSharpSyntaxTree.ParseText(good.Source) }, framework, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             Check(!gated.GetDiagnostics().Any(x => x.Severity is DiagnosticSeverity.Error), "generated output compiles without Odin or Notifications assembly");
-            var enabled = CSharpCompilation.Create("WithOdin", new[] { CSharpSyntaxTree.ParseText(good.Source, new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "ODIN_INSPECTOR" })) }, framework.Concat(new[] { pack }), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            var enabled = CSharpCompilation.Create("WithOdin", new[] { CSharpSyntaxTree.ParseText(good.Source, new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "ODIN_INSPECTOR_4" })) }, framework.Concat(new[] { pack }), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             Check(!enabled.GetDiagnostics().Any(x => x.Severity is DiagnosticSeverity.Error), "generated output compiles with Odin and Notifications assembly");
             Check(good.Source.Contains("NotificationType Energy") && good.Source.Contains("NotificationType Generic"), "typed fields");
             Check(good.Source.IndexOf("Generic", StringComparison.Ordinal) < good.Source.IndexOf("Energy", StringComparison.Ordinal), "GUID sort");
@@ -48,7 +48,7 @@ internal static class Program {
             Check((await Analyze("Game", "using A = Unity.Notifications.Android.AndroidNotificationCenter; class C {void M(){A.CancelAllNotifications();}}", pack, native)).Length is 1, "type alias");
             Check((await Analyze("Game", "#pragma warning disable NTF100\nclass C {void M(){Unity.Notifications.NotificationCenter.OpenSettings();}}", pack, native)).Length is 0, "local pragma suppression");
             Check((await Analyze("Game", "class C {void M(){Unity.Notifications.NotificationCenter.OpenSettings();}}", native)).Length is 0, "no pack reference exemption");
-            foreach (var name in new[] { "RiseOn.Notifications", "RiseOn.Notifications.Android", "RiseOn.Notifications.IOS", "RiseOn.Notifications.Editor", "RiseOn.Notifications.Debug" }) Check((await Analyze(name, "class C {void M(){Unity.Notifications.NotificationCenter.OpenSettings();}}", pack, native)).Length is 0, "owner adapter exemption");
+            foreach (var name in new[] { "RiseOn.Notification", "RiseOn.Notification.Android", "RiseOn.Notification.IOS", "RiseOn.Notification.Editor", "RiseOn.Notification.Debug" }) Check((await Analyze(name, "class C {void M(){Unity.Notifications.NotificationCenter.OpenSettings();}}", pack, native)).Length is 0, "owner adapter exemption");
             Check((await Analyze("Game", "class AndroidNotificationCenter {public static void CancelAllNotifications(){}} class C {void M(){AndroidNotificationCenter.CancelAllNotifications();}}", pack, native)).Length is 0, "unrelated matching name");
             Console.WriteLine("Generator/analyzer checks passed: " + checks);
             return 0;

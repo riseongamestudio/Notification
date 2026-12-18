@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Threading.Tasks;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationHost : MonoBehaviour {
         internal NotificationSession session;
         private bool finished;

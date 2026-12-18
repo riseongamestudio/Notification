@@ -27,12 +27,12 @@ iOS real-device foreground delivery was observed in gate8. FCM/APNs registration
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor and mobile Players |
 | Odin Inspector | Compatible with Unity 6000.3 | Asset Store | Settings and authoring |
-| `com.riseon.notifications` | 3.0.0 | RiseOn registry | OS permission, icons, channels, iOS taps |
+| `com.riseon.notification` | 3.0.0 | RiseOn registry | OS permission, icons, channels, iOS taps |
 | `com.riseon.firebase` | 6.1.0 | RiseOn registry | Firebase app, configuration verification, Editor FCM access |
 | `com.google.firebase.messaging` | 13.17.0 | RiseOn registry | FCM registration, topics, push reception |
 | `com.google.firebase.app` | 13.17.0 | RiseOn registry | App SDK pinned with Messaging |
-| `com.riseon.bootstrapper` | 4.0.2 | RiseOn registry | Startup step |
-| `com.riseon.utils` | 6.1.3 | RiseOn registry | Project Settings controls |
+| `com.riseon.bootstrap` | 4.0.2 | RiseOn registry | Startup step |
+| `com.riseon.core` | 6.1.3 | RiseOn registry | Project Settings controls |
 | `com.unity.mobile.notifications` | 2.5.0 | Unity Package Manager | Android/iOS integration |
 | `com.unity.modules.uielements` | 1.0.0 | Unity module | Consent dialog |
 | `com.riseon.debug` | 3.0.3 | RiseOn registry | Diagnostics and QA commands |
@@ -48,11 +48,11 @@ In Packages/manifest.json, use RiseOn scopes com.riseon and com.google.firebase,
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications.cloud":"1.0.1"}}
+{"dependencies":{"com.riseon.notification.cloud":"1.0.1"}}
 ```
 <!-- /riseon:self-install -->
 
-For local checkouts use `file:D:/Unity/Projects/Notifications/Core` and `file:D:/Unity/Projects/Notifications/Cloud`. Git URLs are `https://github.com/riseongamestudio/Notifications.git?path=/Cloud` and `https://github.com/riseongamestudio/Notifications.git?path=/Core`, followed by the desired ref fragment. Upgrading from root-level Core requires changing both path and ref to the split release.
+For local checkouts use `file:D:/Unity/Projects/Notifications/Core` and `file:D:/Unity/Projects/Notifications/Cloud`. Git URLs are `git@github-riseon:riseongamestudio/Notification.git?path=/Cloud` and `git@github-riseon:riseongamestudio/Notification.git?path=/Core`, followed by the desired ref fragment. Upgrading from root-level Core requires changing both path and ref to the split release.
 
 ## Overview
 
@@ -91,7 +91,7 @@ Disabling a type immediately stops Cloud banners/routes and removes topics. Offl
 Subscribe to Opened after the router/player data is ready; += may synchronously deliver a pending tap on the Unity thread. Unsubscribe when replacing/destroying the router. Use ReceivedInForeground for in-app banners and the same handler when the player taps a banner.
 
 ```csharp
-using RiseOn.Notifications.Cloud;
+using RiseOn.Notification.Cloud;
 
 public interface IGameRouter {
     bool CanOpenEvent(string eventId);

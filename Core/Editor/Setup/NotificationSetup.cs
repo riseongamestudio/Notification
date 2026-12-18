@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -6,7 +6,7 @@ using Unity.Notifications;
 using UnityEditor;
 using UnityEngine;
 using NativeSettings = Unity.Notifications.NotificationSettings;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     [Serializable] internal sealed class NativeValues {
         public List<string> m_Keys = new(), m_Values = new();
         internal string Get(string key) { var index = m_Keys.IndexOf(key); return index < 0 || index >= m_Values.Count ? null : m_Values[index]; }

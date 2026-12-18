@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationSimulation : INotificationBackend {
         private readonly NotificationHost host;
         private NotificationSettings settings;

@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using RiseOn.Firebase.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static partial class PushSettingsProvider {
-        private const string ComposeSection = "RiseOn.Notifications.Cloud.Compose";
+        private const string ComposeSection = "RiseOn.Notification.Cloud.Compose";
         private static readonly PushDraft sendDraft = new();
         private static readonly PushSender sender = new(FirebaseMessagingEditor.GetAccessAsync);
         private static readonly (string, PushTarget)[] ordinaryTargets = {

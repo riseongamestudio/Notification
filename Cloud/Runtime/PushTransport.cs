@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Threading;
@@ -9,7 +9,7 @@ using RiseOn.Firebase;
 using Firebase.Messaging;
 #endif
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     internal sealed class PushTransport : IDisposable {
         private readonly Action<PushMessage, bool> receive;
         private readonly SynchronizationContext unityThread;

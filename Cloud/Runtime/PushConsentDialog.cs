@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     public static partial class PushSdk {
         private static readonly Dictionary<string, PushConsentDialog> consentDialogs = new();
         private static readonly Dictionary<string, Task<bool>> consentRequests = new();

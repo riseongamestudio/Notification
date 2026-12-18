@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
-using RiseOn.Notifications.Editor;
+using RiseOn.Notification.Editor;
 using RiseOn.Firebase.Editor;
 using Unity.Notifications;
 using Unity.Notifications.iOS;
@@ -17,7 +17,7 @@ using NativeSettings = Unity.Notifications.NotificationSettings;
 
 // Cloud intentionally configures the shared native notification settings.
 #pragma warning disable NTF100
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal enum PushFix { None, Setup, LocalSettings, PlayerSettings, FirebaseSettings, FirebaseAsset, Apns, Policy, Packages }
 
     internal readonly struct PushIssue {
@@ -92,7 +92,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             catch (Exception error) { issues.Add(new("policy.invalid", error.Message, PushFix.Policy)); }
 
             var packages = PackageInfo.GetAllRegisteredPackages();
-            CheckPackage(packages, issues, "com.riseon.notifications", "2.1.0", minimum: true);
+            CheckPackage(packages, issues, "com.riseon.notification", "2.1.0", minimum: true);
             CheckPackage(packages, issues, "com.riseon.firebase", "6.1.0", minimum: true);
             CheckPackage(packages, issues, "com.google.firebase.app", "13.17.0");
             CheckPackage(packages, issues, "com.google.firebase.messaging", "13.17.0");
@@ -202,7 +202,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 if (settings.useAccentColor) app.Add(Metadata(ColorMetadata, "resource", "@color/" + ColorName));
             }
             return new XElement("manifest", new XAttribute(XNamespace.Xmlns + "android", android.NamespaceName),
-                new XAttribute("package", "com.riseon.notifications.cloud.metadata"),
+                new XAttribute("package", "com.riseon.notification.cloud.metadata"),
                 new XElement("uses-permission", new XAttribute(android + "name", "android.permission.POST_NOTIFICATIONS")), app).ToString() + "\n";
 
             static XElement Metadata(string name, string type, string value) { return new("meta-data", new XAttribute(android + "name", name), new XAttribute(android + type, value)); }

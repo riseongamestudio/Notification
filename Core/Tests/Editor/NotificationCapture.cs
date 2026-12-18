@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Reflection;
 using System.Collections;
 using System.Linq;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
-using RiseOn.Notifications.Editor;
-namespace RiseOn.Notifications.Tests {
+using RiseOn.Notification.Editor;
+namespace RiseOn.Notification.Tests {
     public static class NotificationCapture {
         private static EditorWindow window;
         private static int frames, index;
@@ -20,10 +20,10 @@ namespace RiseOn.Notifications.Tests {
             if (!Application.isBatchMode) throw new InvalidOperationException("Capture must run only in an isolated batchmode fixture.");
             settings = NotificationProjectSettings.Find(); definitions = settings.data.definitions.ToArray(); rules = settings.data.rules.ToArray();
             settings.data.rules.Clear();
-            if (definitions.Length > 0) settings.data.rules.Add(new NotificationRule { type = definitions[0], kind = NotificationRuleKind.Duration, hours = new() { 24, 72 }, days = 2, count = 2, minimumLeadHours = 4, slotMinutes = new() { 540, 720, 1260 }, condition = new RiseOn.Propositions.PropositionTrue() });
+            if (definitions.Length > 0) settings.data.rules.Add(new NotificationRule { type = definitions[0], kind = NotificationRuleKind.Duration, hours = new() { 24, 72 }, days = 2, count = 2, minimumLeadHours = 4, slotMinutes = new() { 540, 720, 1260 }, condition = new RiseOn.Proposition.PropositionTrue() });
             window = ScriptableObject.CreateInstance<NotificationSettingsCaptureWindow>(); window.titleContent = new GUIContent("Notifications Settings"); window.position = new Rect(-20000, -20000, widths[0], 1600); window.ShowPopup();
             window.position = new Rect(-20000, -20000, widths[0], 1600);
-            SessionState.SetBool("RiseOn.Notifications.Schedule", true); SessionState.SetBool("RiseOn.Notifications.Android", true); SessionState.SetBool("RiseOn.Notifications.Setup", true); SessionState.SetBool("RiseOn.Notifications.Inspection", true);
+            SessionState.SetBool("RiseOn.Notification.Schedule", true); SessionState.SetBool("RiseOn.Notification.Android", true); SessionState.SetBool("RiseOn.Notification.Setup", true); SessionState.SetBool("RiseOn.Notification.Inspection", true);
             EditorApplication.update += Tick;
         }
         private static void Tick() {

@@ -1,11 +1,11 @@
-﻿using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static partial class PushSettingsProvider {
-        private const string TypesSection = "RiseOn.Notifications.Cloud.Types";
+        private const string TypesSection = "RiseOn.Notification.Cloud.Types";
 
         private static void SetTypeFolds(bool open) {
             SessionState.SetBool(TypesSection, open);
@@ -17,7 +17,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
         private static void DrawTypes(SerializedObject asset) {
             var list = asset.FindProperty("types");
             using var section = Section.Foldout(TypesSection, "Notification types", "Each type owns its Android channel and Firebase audience.",
-                buttons: 1, onFold: (open, alt) => { if (alt) SetTypeFolds(open); });
+                buttons: 1, onFold: (open, alt) => { if (alt) SetTypeFolds(open); }, showArrow: list.arraySize > 0);
             if (section.Button(0, SdfIconType.Plus, "Add a notification type")) {
                 asset.ApplyModifiedProperties();
                 Undo.RecordObject(draft, "Add Cloud notification type");

@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationSession {
         private readonly NotificationSettings settings;
         private readonly INotificationStore store;
@@ -187,7 +187,7 @@ namespace RiseOn.Notifications {
             var reserve = ledger.Copy();
             foreach (var item in plan) {
                 if (reserve.nextAndroid is int.MinValue) throw new InvalidOperationException("Android notification ID space exhausted.");
-                item.native = backend.Source is NotificationSource.Simulation || UnityEngine.Application.platform is UnityEngine.RuntimePlatform.Android ? (reserve.nextAndroid--).ToString(System.Globalization.CultureInfo.InvariantCulture) : "com.riseon.notifications." + item.id;
+                item.native = backend.Source is NotificationSource.Simulation || UnityEngine.Application.platform is UnityEngine.RuntimePlatform.Android ? (reserve.nextAndroid--).ToString(System.Globalization.CultureInfo.InvariantCulture) : "com.riseon.notification." + item.id;
                 reserve.owned.Add(item);
             }
             Commit(reserve);

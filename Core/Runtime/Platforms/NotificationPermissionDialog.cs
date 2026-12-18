@@ -1,11 +1,11 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationPermissionDialog : MonoBehaviour {
         private readonly TaskCompletionSource<bool?> completion = new();
         private PanelSettings panel;
@@ -81,7 +81,7 @@ namespace RiseOn.Notifications {
             var current = EditorGUIUtility.isProSkin;
             if (dark == current) return;
             dark = current;
-            RiseOn.Utils.UIToolkitTheme.Apply(overlay, current);
+            RiseOn.Core.UIToolkitTheme.Apply(overlay, current);
             overlay.EnableInClassList("dark", current);
         }
 

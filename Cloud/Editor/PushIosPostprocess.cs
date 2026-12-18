@@ -1,4 +1,4 @@
-﻿#if UNITY_IOS
+#if UNITY_IOS
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -6,7 +6,7 @@ using UnityEditor.Build;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static class PushIosPostprocess {
         [PostProcessBuild(int.MaxValue - 1)]
         private static void CheckExport(BuildTarget target, string folder) {

@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal sealed class NotificationSlotDrawer : OdinValueDrawer<int> {
         protected override void DrawPropertyLayout(GUIContent label) {
             if (Property.Tree.WeakTargets[0] is not NotificationSettings || Property.Parent?.Name is not "slotMinutes") { CallNextDrawer(label); return; }

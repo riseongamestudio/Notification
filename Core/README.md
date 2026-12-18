@@ -21,11 +21,11 @@ Game developers use this package for local reminder schedules and persistent sta
 | Odin Inspector | Licensed Asset Store SDK | Authoring and RiseOn assembly gates |
 | com.unity.modules.uielements 1.0.0 | Unity module from package.json | Editor permission stand-in |
 | com.unity.mobile.notifications 2.5.0 | UPM from package.json | Native scheduling, permission, channels, icons, reboot |
-| com.riseon.bootstrapper 4.0.2 | RiseOn registry | NotificationSdk.Boot |
+| com.riseon.bootstrap 4.0.2 | RiseOn registry | NotificationSdk.Boot |
 | com.riseon.debug 3.0.3 | RiseOn registry | Non-Final commands and build contract |
-| com.riseon.propositions 2.1.2 | RiseOn registry | Runtime rule conditions |
-| com.riseon.utils 6.1.3 | RiseOn registry | Settings controls and CodeRename |
-| com.riseon.serializables 3.0.1 | RiseOn registry | Proposition authoring |
+| com.riseon.proposition 2.1.2 | RiseOn registry | Runtime rule conditions |
+| com.riseon.core 6.1.3 | RiseOn registry | Settings controls and CodeRename |
+| com.riseon.serialization 3.0.1 | RiseOn registry | Proposition authoring |
 
 Install dependencies through package.json. Compilation does not replace device-delivery acceptance.
 
@@ -41,11 +41,11 @@ Then add the version shown in the manifest example:
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications":"3.1.0"}}
+{"dependencies":{"com.riseon.notification":"3.1.0"}}
 ```
 <!-- /riseon:self-install -->
 
-**Git URL:** in **Package Manager > Add package from git URL**, use `https://github.com/riseongamestudio/Notifications.git?path=/Core` with package folder `Core`. **Local folder:** use `"com.riseon.notifications": "file:D:/Unity/Projects/Notifications/Core"`. Publishers follow [CONTRIBUTING](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/CONTRIBUTING.md) before publishing a registry version.
+**Git URL:** in **Package Manager > Add package from git URL**, use `git@github-riseon:riseongamestudio/Notification.git?path=/Core` with package folder `Core`. **Local folder:** use `"com.riseon.notification": "file:D:/Unity/Projects/Notifications/Core"`. Publishers follow [CONTRIBUTING](https://github.com/riseongamestudio/Notification/blob/com.riseon.notification/3.1.0/CONTRIBUTING.md) before publishing a registry version.
 
 ## Overview
 
@@ -111,7 +111,7 @@ Enable Read/Write on icon textures as required by Unity Notifications. Small ico
 
 Desktop/WebGL retain the normal build pipeline. Notifications Boot logs one error and returns NotApplicable before creating a host/native backend; unsupported Players need no Notifications catalog. Reminders are supported only on Android/iOS and in Editor simulation.
 
-Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID asmref for a selected asmdef, only on the developer's action. Generated code requires ODIN_INSPECTOR. When leaving with unapplied changes, choose Apply definitions and code or Discard authoring edits. Unfinished validation/rename can keep edits for repair or discard when a local snapshot exists. Revert unapplied authoring restores that snapshot and never undoes source refactoring or Unity notification setup.
+Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID asmref for a selected asmdef, only on the developer's action. Generated code requires ODIN_INSPECTOR_4. When leaving with unapplied changes, choose Apply definitions and code or Discard authoring edits. Unfinished validation/rename can keep edits for repair or discard when a local snapshot exists. Revert unapplied authoring restores that snapshot and never undoes source refactoring or Unity notification setup.
 
 ## Components
 
@@ -120,7 +120,7 @@ Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID
 | [Runtime](Runtime/README.md) | Game developers: lifetime, outcomes, ownership, OS limits |
 | [Editor](Editor/README.md) | Authors: apply, rename, setup, validation |
 | [Tests](Tests/README.md) | Testers: isolated batchmode fixtures and coverage |
-| [Generator~](https://github.com/riseongamestudio/Notifications/blob/com.riseon.notifications/3.1.0/Core/Generator~/README.md) | Maintainers: DLL builds and NTF100 |
+| [Generator~](https://github.com/riseongamestudio/Notification/blob/com.riseon.notification/3.1.0/Core/Generator~/README.md) | Maintainers: DLL builds and NTF100 |
 
 ## Change log
 
