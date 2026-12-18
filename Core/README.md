@@ -111,7 +111,7 @@ Enable Read/Write on icon textures as required by Unity Notifications. Small ico
 
 Desktop/WebGL retain the normal build pipeline. Notifications Boot logs one error and returns NotApplicable before creating a host/native backend; unsupported Players need no Notifications catalog. Reminders are supported only on Android/iOS and in Editor simulation.
 
-Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID asmref for a selected asmdef, only on the developer's action. Generated code requires ODIN_INSPECTOR_4. When leaving with unapplied changes, choose Apply definitions and code or Discard authoring edits. Unfinished validation/rename can keep edits for repair or discard when a local snapshot exists. Revert unapplied authoring restores that snapshot and never undoes source refactoring or Unity notification setup.
+Apply writes Assets/RiseOn/Notifications/Generated/Notifications.g.cs and a GUID asmref for a selected asmdef, only on the developer's action. Generated code requires ODIN_INSPECTOR_4_1. When leaving with unapplied changes, choose Apply definitions and code or Discard authoring edits. Unfinished validation/rename can keep edits for repair or discard when a local snapshot exists. Revert unapplied authoring restores that snapshot and never undoes source refactoring or Unity notification setup.
 
 ## Components
 

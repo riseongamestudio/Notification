@@ -121,7 +121,7 @@ namespace RiseOn.Notification.Cloud.Tests {
                 var changed = mutation switch {
                     "comment" => source.Replace("    public static readonly", "    // public static readonly"),
                     "initializer" => source.Replace("new(\"event\")", "new(\"another\")"),
-                    "gate" => source.Replace("#if ODIN_INSPECTOR_4", "#if NEVER_DEFINED"),
+                    "gate" => source.Replace("#if ODIN_INSPECTOR_4_1", "#if NEVER_DEFINED"),
                     _ => throw new ArgumentOutOfRangeException(nameof(mutation))
                 };
                 PushKeys.Write(changed);

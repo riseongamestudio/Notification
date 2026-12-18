@@ -145,7 +145,7 @@ namespace RiseOn.Notification.Tests {
             const string folder = "Assets/NotificationsAssemblyProbe";
             var settings = NotificationProjectSettings.Find(); var previous = settings.outputAssembly;
             Directory.CreateDirectory(folder);
-            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notification\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4\"]}");
+            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notification\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4_1\"]}");
             AssetDatabase.ImportAsset(folder + "/Game.NotificationsProbe.asmdef");
             try {
                 settings.outputAssembly = "Game.NotificationsProbe";
