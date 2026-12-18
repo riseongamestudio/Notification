@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Notification.Debug",
+  "rootNamespace": "RiseOn.Notification.Debug",
+  "references": [
+    "RiseOn.Notification",
+    "RiseOn.Debug",
+    "RiseOn.Debug.Tools"
+  ],
+  "defineConstraints": [
+    "UNITY_EDITOR || DEBUG_TOOLS",
+    "ODIN_INSPECTOR_4"
+  ]
+}

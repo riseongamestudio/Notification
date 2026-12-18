@@ -1,6 +1,6 @@
 {
-    "name": "RiseOn.Notifications.Requirements",
-    "rootNamespace": "RiseOn.Notifications.Requirements",
+    "name": "RiseOn.Notification.Requirements",
+    "rootNamespace": "RiseOn.Notification.Requirements",
     "references": [],
     "includePlatforms": [
         "Editor"

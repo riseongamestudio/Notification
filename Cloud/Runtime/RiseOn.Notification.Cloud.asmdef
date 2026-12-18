@@ -1,0 +1,12 @@
+{
+  "name": "RiseOn.Notification.Cloud",
+  "rootNamespace": "RiseOn.Notification.Cloud",
+  "references": [
+    "RiseOn.Notification",
+    "RiseOn.Firebase",
+    "RiseOn.Bootstrap"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4"
+  ]
+}

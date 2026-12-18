@@ -1,0 +1,14 @@
+{
+  "name": "RiseOn.Notification.Cloud.PlayTests",
+  "rootNamespace": "RiseOn.Notification.Cloud.PlayTests",
+  "references": [
+    "RiseOn.Notification.Cloud"
+  ],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "ODIN_INSPECTOR_4"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
