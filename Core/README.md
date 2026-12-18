@@ -111,7 +111,7 @@ Bật Read/Write cho texture icon theo yêu cầu Unity Notifications. Small ico
 
 Desktop/WebGL giữ pipeline build thông thường. Notifications Boot ghi một lỗi và trả NotApplicable trước khi tạo host/backend native; Player không được hỗ trợ không cần Notifications catalog. Lời nhắc chỉ được hỗ trợ trên Android/iOS và mô phỏng Editor.
 
-Apply ghi Assets/RiseOn/Notifications/Generated/Notifications.g.cs và asmref GUID cho asmdef đã chọn, chỉ khi lập trình viên chủ động thao tác. Mã sinh yêu cầu ODIN_INSPECTOR. Khi rời trang có thay đổi chưa Apply, chọn Apply definitions and code hoặc Discard authoring edits. Validation/rename chưa hoàn tất cho phép giữ thay đổi để sửa hoặc bỏ khi có snapshot local. Revert unapplied authoring khôi phục snapshot đó và không hoàn tác refactor source hay thiết lập Unity Notifications.
+Apply ghi Assets/RiseOn/Notifications/Generated/Notifications.g.cs và asmref GUID cho asmdef đã chọn, chỉ khi lập trình viên chủ động thao tác. Mã sinh yêu cầu ODIN_INSPECTOR_4_1. Khi rời trang có thay đổi chưa Apply, chọn Apply definitions and code hoặc Discard authoring edits. Validation/rename chưa hoàn tất cho phép giữ thay đổi để sửa hoặc bỏ khi có snapshot local. Revert unapplied authoring khôi phục snapshot đó và không hoàn tác refactor source hay thiết lập Unity Notifications.
 
 ## Thành phần
 

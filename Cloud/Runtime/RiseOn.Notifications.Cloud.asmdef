@@ -7,6 +7,6 @@
     "RiseOn.Bootstrap"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4_1"
   ]
 }
