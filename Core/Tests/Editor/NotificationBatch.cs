@@ -41,7 +41,7 @@ namespace RiseOn.Notifications.Tests {
             foreach (var target in new[] { BuildTarget.Android, BuildTarget.iOS }) {
                 var group = BuildPipeline.GetBuildTargetGroup(target);
                 var output = "Library/NotificationsCompile/" + target; Directory.CreateDirectory(output);
-                var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = group, extraScriptingDefines = new[] { "ODIN_INSPECTOR" } }, output);
+                var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = group, extraScriptingDefines = new[] { "ODIN_INSPECTOR_4_1" } }, output);
                 lines.Add(target + ": assemblies=" + result.assemblies.Count);
                 if (!result.assemblies.Any(x => x.EndsWith("RiseOn.Notifications.dll", StringComparison.Ordinal))) throw new BuildFailedException("Notifications runtime was not compiled for " + target);
             }
@@ -61,7 +61,7 @@ namespace RiseOn.Notifications.Tests {
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target)), ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target)), ManagedStrippingLevel.Minimal);
             if (target is BuildTarget.Android) { PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minifyRelease = true; }
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/NotificationsBuildFixture/Test.unity" }, target = target, locationPathName = output, extraScriptingDefines = new[] { "ODIN_INSPECTOR" } });
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/NotificationsBuildFixture/Test.unity" }, target = target, locationPathName = output, extraScriptingDefines = new[] { "ODIN_INSPECTOR_4_1" } });
             File.WriteAllText("Library/notifications-build-" + target + ".txt", report.summary.result + " errors=" + report.summary.totalErrors);
             if (report.summary.result is not BuildResult.Succeeded) throw new BuildFailedException("Notifications fixture " + target + " build failed.");
         }
