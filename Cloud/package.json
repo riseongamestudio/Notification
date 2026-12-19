@@ -28,5 +28,6 @@
     "notifications",
     "push",
     "firebase"
-  ]
+  ],
+  "unityRelease": "0f1"
 }
