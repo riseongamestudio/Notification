@@ -19,11 +19,11 @@ This package adds Firebase Cloud Messaging integration, push authoring, topic ma
 
 ## Installation
 
-Add `com.riseon.notification.cloud` 3.0.7 to the project manifest through the RiseOn registry.
+Add `com.riseon.notification.cloud` 3.0.8 to the project manifest through the RiseOn registry.
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notification.cloud":"3.0.7"}}
+{"dependencies":{"com.riseon.notification.cloud":"3.0.8"}}
 ```
 <!-- /riseon:self-install -->
 
