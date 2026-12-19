@@ -3,7 +3,7 @@ using System.Collections;
 using System.Threading.Tasks;
 using RiseOn.Bootstrap;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationHost : MonoBehaviour {
         internal NotificationSession session;
         private bool finished;

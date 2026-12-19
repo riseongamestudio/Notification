@@ -5,7 +5,7 @@ using RiseOn.Proposition;
 using RiseOn.Core;
 using Sirenix.OdinInspector;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationSettings : ScriptableObject {
         internal const string ResourceName = "RiseOnNotificationCatalog";
         [SerializeField] internal bool autoRequestPermissionOnAppOpen = true;
@@ -15,7 +15,7 @@ namespace RiseOn.Notifications {
         [SerializeField] internal List<NotificationDefinition> definitions = new();
         [SerializeField] internal List<NotificationRule> rules = new();
         [SerializeField, HideInInspector] internal string hash;
-        internal static NotificationSettings Current => Resources.Load<NotificationSettings>(ResourceName) ?? throw new InvalidOperationException("Create and Apply Notifications settings in Project Settings > RiseOn > Notifications.");
+        internal static NotificationSettings Current => Resources.Load<NotificationSettings>(ResourceName) ?? throw new InvalidOperationException("Create and Apply Notification settings in Project Settings > RiseOn > Notification.");
     }
     internal enum NotificationRuleKind { Duration, CalendarDay, DailySlots }
     [Serializable, InlineProperty, HideReferenceObjectPicker]

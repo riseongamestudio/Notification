@@ -6,9 +6,9 @@ using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static partial class PushSettingsProvider {
-        private const string ComposeSection = "RiseOn.Notifications.Cloud.Compose";
+        private const string ComposeSection = "RiseOn.Notification.Cloud.Compose";
         private static readonly PushDraft sendDraft = new();
         private static readonly PushSender sender = new(FirebaseMessagingEditor.GetAccessAsync);
         private static readonly (string, PushTarget)[] ordinaryTargets = {
@@ -38,27 +38,27 @@ namespace RiseOn.Notifications.Cloud.Editor {
             if (!section.Open) return;
             var project = ReadProject();
             if (!project.Verified) {
-                if (HelpBoxUtils.Draw("Verify at least one mobile app config. All present configs must be valid and name the same Firebase project.", MessageType.Warning, new GUIContent("Firebase settings")))
+                if (HelpBoxUtility.Draw("Verify at least one mobile app config. All present configs must be valid and name the same Firebase project.", MessageType.Warning, new GUIContent("Firebase settings")))
                     SettingsService.OpenProjectSettings(FirebasePage);
             } else {
                 Value("Firebase project", project.id);
                 Value("Android app", project.androidApp);
                 Value("iOS app", project.iosApp);
                 Value("Sending account", project.account ?? "Unavailable");
-                if (GUILayout.Button("Open Notifications Composer")) {
+                if (GUILayout.Button("Open Notification Composer")) {
                     if (ReadProject().Composer is { } composer) Application.OpenURL(composer);
                 }
                 if (!project.CanSend &&
-                    HelpBoxUtils.Draw(project.supportsMessaging ? project.accessProblem ?? "Check Google Cloud CLI ADC or select a service account key." :
+                    HelpBoxUtility.Draw(project.supportsMessaging ? project.accessProblem ?? "Check Google Cloud CLI ADC or select a service account key." :
                         "Select Google Cloud CLI or Service Account mode to validate or send using FCM HTTP v1.", MessageType.Info, new GUIContent("Firebase settings")))
                     SettingsService.OpenProjectSettings(FirebasePage);
             }
-            if (sendResult != null) HelpBoxUtils.Draw(sendResult, MessageType.Info);
+            if (sendResult != null) HelpBoxUtility.Draw(sendResult, MessageType.Info);
             if (File.Exists(PushSender.HistoryPath) && GUILayout.Button("Reveal send history"))
                 EditorUtility.RevealInFinder(Path.GetFullPath(PushSender.HistoryPath));
 
             if (Pending || !settings.enabledForGame || RuntimeProblem(settings) != null) {
-                HelpBoxUtils.Draw(Pending ? "Apply the runtime edits before composing." : "Apply an enabled Cloud configuration with a game slug and notification types.",
+                HelpBoxUtility.Draw(Pending ? "Apply the runtime edits before composing." : "Apply an enabled Cloud configuration with a game slug and notification types.",
                     MessageType.Info);
                 return;
             }
@@ -66,7 +66,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             Value("Environment", settings.IsProduction ? "Production" : "QA");
             using var busy = new EditorGUI.DisabledScope(sending);
             var choices = settings.types.Select(type => (type.displayName, type.id)).ToArray();
-            ChoiceFieldUtils.Value(new GUIContent("Message type"), choices, sendDraft.typeId, picked => {
+            ChoiceFieldUtility.Value(new GUIContent("Message type"), choices, sendDraft.typeId, picked => {
                 sendDraft.typeId = picked;
                 sendDraft.target = settings.FindType(picked).requiresConsent ? PushTarget.TypeTopic : PushTarget.All;
                 sendDraft.audience = "";
@@ -79,7 +79,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             if (selected.requiresConsent) {
                 Value("Opt-in topic", settings.TypeTopic(selected));
             } else {
-                ChoiceFieldUtils.Value(new GUIContent("Destination"), ordinaryTargets, sendDraft.target, picked => {
+                ChoiceFieldUtility.Value(new GUIContent("Destination"), ordinaryTargets, sendDraft.target, picked => {
                     sendDraft.target = picked;
                     sendDraft.audience = "";
                     InvalidateCompose();
@@ -93,7 +93,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
                         Value("Subscriber topic", settings.TypeTopic(selected) + ".all");
                         break;
                     case PushTarget.Platform:
-                        ChoiceFieldUtils.Value(new GUIContent("Platform"), new[] { ("Android", "android"), ("iOS", "ios") }, sendDraft.audience,
+                        ChoiceFieldUtility.Value(new GUIContent("Platform"), new[] { ("Android", "android"), ("iOS", "ios") }, sendDraft.audience,
                             picked => { sendDraft.audience = picked; InvalidateCompose(); });
                         break;
                     default:
@@ -124,7 +124,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             EditorGUILayout.EndScrollView();
 
             if (preview.preview.confirm) {
-                HelpBoxUtils.Draw("Confirm the destination and Firebase project ID before sending. Recipient count is unknown.", MessageType.Warning);
+                HelpBoxUtility.Draw("Confirm the destination and Firebase project ID before sending. Recipient count is unknown.", MessageType.Warning);
                 confirmedProject = EditorGUILayout.TextField("Confirm project", confirmedProject);
                 confirmedTarget = sendDraft.target is PushTarget.Token or PushTarget.Fid
                     ? EditorGUILayout.PasswordField("Confirm target", confirmedTarget)

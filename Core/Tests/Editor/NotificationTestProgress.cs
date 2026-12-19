@@ -2,7 +2,7 @@
 using UnityEditor;
 using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
-namespace RiseOn.Notifications.Tests {
+namespace RiseOn.Notification.Tests {
     [InitializeOnLoad] internal static class NotificationTestProgress {
         static NotificationTestProgress() { var api = ScriptableObject.CreateInstance<TestRunnerApi>(); api.RegisterCallbacks(new Progress()); }
         private sealed class Progress : ICallbacks {

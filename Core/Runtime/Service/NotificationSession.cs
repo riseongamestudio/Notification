@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationSession {
         private readonly NotificationSettings settings;
         private readonly INotificationStore store;
@@ -51,8 +51,8 @@ namespace RiseOn.Notifications {
                     new System.Collections.ObjectModel.ReadOnlyDictionary<NotificationType, bool>(settings.definitions.ToDictionary(x => x.Type, x => Enabled(x.guid))), Array.AsReadOnly(targetConditions.ToArray()));
             }
         }
-        internal void CheckThread() { if (Thread.CurrentThread.ManagedThreadId != thread) throw new InvalidOperationException("Notifications API must run on the Unity thread."); }
-        private void Check() { CheckThread(); if (!Ready) throw new InvalidOperationException("Notifications Boot is not ready."); if (busy) throw new InvalidOperationException("A Notifications mutation cannot reenter plan construction/submission."); }
+        internal void CheckThread() { if (Thread.CurrentThread.ManagedThreadId != thread) throw new InvalidOperationException("Notification API must run on the Unity thread."); }
+        private void Check() { CheckThread(); if (!Ready) throw new InvalidOperationException("Notification Boot is not ready."); if (busy) throw new InvalidOperationException("A Notification mutation cannot reenter plan construction/submission."); }
         private NotificationDefinition Definition(NotificationType type) { return settings.definitions.FirstOrDefault(x => x.guid == type.Id) ?? throw new ArgumentException("Unknown notification type: " + type); }
         private bool Enabled(string type) { return ledger?.preferences.FirstOrDefault(x => x.type == type)?.enabled ?? true; }
         internal bool GetEnabled(NotificationType type) { Check(); Definition(type); return Enabled(type.Id); }
@@ -114,7 +114,7 @@ namespace RiseOn.Notifications {
         }
         internal void Pause(bool paused) {
             CheckThread(); if (!Ready || Background == paused) return;
-            if (busy) throw new InvalidOperationException("Lifecycle reentered Notifications.");
+            if (busy) throw new InvalidOperationException("Lifecycle reentered Notification.");
             Background = paused;
             if (paused) Mutation("Background", () => {
                 sessionDuration = elapsed() - activeSince;
@@ -187,7 +187,7 @@ namespace RiseOn.Notifications {
             var reserve = ledger.Copy();
             foreach (var item in plan) {
                 if (reserve.nextAndroid is int.MinValue) throw new InvalidOperationException("Android notification ID space exhausted.");
-                item.native = backend.Source is NotificationSource.Simulation || UnityEngine.Application.platform is UnityEngine.RuntimePlatform.Android ? (reserve.nextAndroid--).ToString(System.Globalization.CultureInfo.InvariantCulture) : "com.riseon.notifications." + item.id;
+                item.native = backend.Source is NotificationSource.Simulation || UnityEngine.Application.platform is UnityEngine.RuntimePlatform.Android ? (reserve.nextAndroid--).ToString(System.Globalization.CultureInfo.InvariantCulture) : "com.riseon.notification." + item.id;
                 reserve.owned.Add(item);
             }
             Commit(reserve);

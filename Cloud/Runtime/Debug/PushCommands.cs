@@ -3,31 +3,31 @@ using System.Threading.Tasks;
 using RiseOn.Debug;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Debug {
+namespace RiseOn.Notification.Cloud.Debug {
     internal static partial class PushCommands {
-        [DebugAction("Show push status", Category = "Notifications Cloud")]
+        [DebugAction("Show push status", Category = "Notification Cloud")]
         private static DebugResult Status() {
-            try { return DebugResult.Success(PushSdk.Diagnostics()); }
+            try { return DebugResult.Success(NotificationCloudSdk.Diagnostics()); }
             catch (InvalidOperationException error) { return DebugResult.Unavailable(error.Message); }
         }
 
-        [DebugAction("Copy QA registration ID", Category = "Notifications Cloud", Confirmation = "Copy the QA device registration ID to the clipboard?")]
+        [DebugAction("Copy QA registration ID", Category = "Notification Cloud", Confirmation = "Copy the QA device registration ID to the clipboard?")]
         private static async Task<DebugResult> CopyRegistrationId() {
             try {
-                GUIUtility.systemCopyBuffer = await PushSdk.GetTestRegistrationIdAsync();
+                GUIUtility.systemCopyBuffer = await NotificationCloudSdk.GetTestRegistrationIdAsync();
                 return DebugResult.Success("QA registration ID copied (Android uses FID targeting).");
             } catch (Exception error) { return DebugResult.Failed("Could not copy a QA registration ID (" + error.GetType().Name + ")."); }
         }
 
-        [DebugAction("Simulate foreground push", Category = "Notifications Cloud")]
+        [DebugAction("Simulate foreground push", Category = "Notification Cloud")]
         private static DebugResult Foreground() {
-            PushSdk.Simulate(false, "events/sample");
+            NotificationCloudSdk.Simulate(false, "events/sample");
             return DebugResult.Success();
         }
 
-        [DebugAction("Simulate notification tap", Category = "Notifications Cloud")]
+        [DebugAction("Simulate notification tap", Category = "Notification Cloud")]
         private static DebugResult Tap() {
-            PushSdk.Simulate(true, "events/sample");
+            NotificationCloudSdk.Simulate(true, "events/sample");
             return DebugResult.Success();
         }
     }

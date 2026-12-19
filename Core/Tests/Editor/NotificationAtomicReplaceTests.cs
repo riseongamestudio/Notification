@@ -2,7 +2,7 @@
 using System.IO;
 using NUnit.Framework;
 
-namespace RiseOn.Notifications.Tests {
+namespace RiseOn.Notification.Tests {
     public sealed class NotificationAtomicReplaceTests {
         sealed class ReplaceError : IOException {
             internal ReplaceError(uint code) { HResult = unchecked((int)code); }

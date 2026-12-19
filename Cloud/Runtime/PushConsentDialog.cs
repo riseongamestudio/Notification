@@ -5,8 +5,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Notifications.Cloud {
-    public static partial class PushSdk {
+namespace RiseOn.Notification.Cloud {
+    public static partial class NotificationCloudSdk {
         private static readonly Dictionary<string, PushConsentDialog> consentDialogs = new();
         private static readonly Dictionary<string, Task<bool>> consentRequests = new();
 

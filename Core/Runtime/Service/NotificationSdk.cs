@@ -4,14 +4,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Bootstrap;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     public static class NotificationSdk {
         public static Notification Boot { get; } = new();
         private static NotificationSession session;
         private static Action<NotificationOpenContext> waiting;
         private static int thread;
         private static NotificationHost host;
-        private static void CheckThread() { if (thread is 0) thread = Thread.CurrentThread.ManagedThreadId; if (thread != Thread.CurrentThread.ManagedThreadId) throw new InvalidOperationException("Notifications API must run on the Unity thread."); }
+        private static void CheckThread() { if (thread is 0) thread = Thread.CurrentThread.ManagedThreadId; if (thread != Thread.CurrentThread.ManagedThreadId) throw new InvalidOperationException("Notification API must run on the Unity thread."); }
         public static NotificationSnapshot Snapshot { get { CheckThread(); return session?.Snapshot; } }
         public static event Action<NotificationOpenContext> Opened {
             add { CheckThread(); waiting += value; session?.Subscribe(value); }
@@ -37,12 +37,12 @@ namespace RiseOn.Notifications {
         private static NotificationResult NotReady(string operation) { CheckThread(); return new(NotificationOutcome.NotReady, operation); }
         internal static async Task Initialize(CancellationToken token) {
             CheckThread(); token.ThrowIfCancellationRequested();
-            if (session != null) throw new InvalidOperationException("Notifications has already initialized this session.");
+            if (session != null) throw new InvalidOperationException("Notification has already initialized this session.");
             var settings = NotificationSettings.Current;
-            host = new GameObject("RiseOn Notifications").AddComponent<NotificationHost>(); UnityEngine.Object.DontDestroyOnLoad(host.gameObject);
+            host = new GameObject("RiseOn Notification").AddComponent<NotificationHost>(); UnityEngine.Object.DontDestroyOnLoad(host.gameObject);
             try {
                 var backend = NotificationPlatform.Create(host);
-                var path = Path.Combine(Application.persistentDataPath, backend.Source is NotificationSource.Simulation ? "RiseOnNotifications.simulation.json" : "RiseOnNotifications.json");
+                var path = Path.Combine(Application.persistentDataPath, backend.Source is NotificationSource.Simulation ? "RiseOnNotification.simulation.json" : "RiseOnNotification.json");
                 session = new(settings, new NotificationStore(path), backend, () => DateTimeOffset.UtcNow, () => Time.realtimeSinceStartupAsDouble, ReadLocalZone, () => Boot.WhenReady().IsCompletedSuccessfully && Boot.WhenReady().Result.Outcome is BootOutcome.Succeeded);
                 if (waiting != null) foreach (Action<NotificationOpenContext> handler in waiting.GetInvocationList()) session.Subscribe(handler);
                 await session.Initialize(); token.ThrowIfCancellationRequested(); host.session = session;
@@ -69,7 +69,7 @@ namespace RiseOn.Notifications {
         internal Notification() { }
         public override bool CanRetry => true;
         public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
-            if (action is not BootAction.Retry) throw new InvalidOperationException("Notifications supports Retry recovery only.");
+            if (action is not BootAction.Retry) throw new InvalidOperationException("Notification supports Retry recovery only.");
             return ExecuteAsync(context, token);
         }
         public override BootStepSettings CreateDefaults() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
@@ -77,13 +77,13 @@ namespace RiseOn.Notifications {
         public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context.Begin(NotificationStage.Initialize);
             if (!NotificationPlatform.Supports(Application.platform)) {
-                const string reason = "Notifications is unsupported on this platform; use Android, iOS, or Editor simulation.";
+                const string reason = "Notification is unsupported on this platform; use Android, iOS, or Editor simulation.";
                 if (!unsupportedReported) { unsupportedReported = true; UnityEngine.Debug.LogError(reason); }
                 return BootResult.NotApplicable(reason);
             }
-            try { await NotificationSdk.Initialize(token); return BootResult.Succeeded("Notifications ledger and backend initialized"); }
+            try { await NotificationSdk.Initialize(token); return BootResult.Succeeded("Notification ledger and backend initialized"); }
             catch (OperationCanceledException) { throw; }
-            catch (Exception error) { return BootResult.Failed(new BootFailure("Notifications", "Initialize", "Initialize", "Notifications failed", error.Message, new[] { BootAction.Retry }, exception: error)); }
+            catch (Exception error) { return BootResult.Failed(new BootFailure("Notification", "Initialize", "Initialize", "Notification failed", error.Message, new[] { BootAction.Retry }, exception: error)); }
         }
     }
 }

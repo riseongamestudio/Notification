@@ -1,4 +1,4 @@
-﻿# RiseOn Notifications Cloud
+﻿# RiseOn Notification Cloud
 
 Gói dành cho lập trình viên game tích hợp Firebase Cloud Messaging và điều hướng do game sở hữu. Người vận hành gửi ngay từ Unity Editor hoặc lập lịch trong Firebase Console.
 
@@ -28,7 +28,7 @@ Boot đợi Firebase sẵn sàng và hoàn tất đồng bộ chính sách/đăn
 |---|---|---|
 | Unity 6000.7 | Cài bằng Unity Hub | Editor và Player di động |
 | Odin Inspector tương thích Unity 6000.7 | Cài tay SDK có license từ Asset Store | Settings và authoring |
-| `com.riseon.notifications` 3.0.0 | Tự cài qua package.json từ registry RiseOn | Quyền OS, icon, channel và chạm thông báo iOS |
+| `com.riseon.notification` 5.0.0 | Tự cài qua package.json từ registry RiseOn | Quyền OS, icon, channel và chạm thông báo iOS |
 | `com.riseon.firebase` 6.1.0 | Tự cài qua package.json từ registry RiseOn | Firebase app, kiểm cấu hình, quyền truy cập FCM trong Editor |
 | `com.google.firebase.messaging` 13.17.0 | Tự cài qua package.json từ registry RiseOn | Đăng ký FCM, topic, nhận push |
 | `com.google.firebase.app` 13.17.0 | Tự cài qua package.json từ registry RiseOn | App SDK ghim cùng Messaging |
@@ -49,11 +49,11 @@ Trong Packages/manifest.json, dùng scope RiseOn com.riseon và com.google.fireb
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notifications.cloud":"2.0.0"}}
+{"dependencies":{"com.riseon.notification.cloud":"3.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
-Với checkout local, dùng `file:D:/Unity/Projects/Notifications/Core` và `file:D:/Unity/Projects/Notifications/Cloud`. Git URL là `https://github.com/riseongamestudio/Notification.git?path=/Cloud` và `https://github.com/riseongamestudio/Notification.git?path=/Core`; không ghim version tag trong URL cài đặt. Khi nâng cấp từ Core ở gốc repo, cần đổi cả path và ref sang bản phát hành tách package.
+Với checkout local, dùng `file:D:/Unity/Projects/Notification/Core` và `file:D:/Unity/Projects/Notification/Cloud`. Git URL là `https://github.com/riseongamestudio/Notification.git?path=/Cloud` và `https://github.com/riseongamestudio/Notification.git?path=/Core`; không ghim version tag trong URL cài đặt. Khi nâng cấp từ Core ở gốc repo, cần đổi cả path và ref sang bản phát hành tách package.
 
 ## Tổng quan
 
@@ -61,11 +61,11 @@ Core sở hữu quyền OS và việc nhận chạm thông báo iOS dùng chung.
 
 ## Hướng dẫn nhanh
 
-1. Mở **RiseOn > Notifications > Cloud**, tạo Settings và chọn slug game, QA/Production, locale mặc định. Dùng các dự án Firebase riêng cho QA và production.
-2. Khai báo các type Notification, chọn Apply runtime để lưu asset và sinh PushTypes.cs dưới Assets/RiseOn/Notifications.Cloud/Generated/. Khi đổi ID, dùng Preview renames, xem nơi gọi/số reference rồi Refactor callers và Apply runtime. GUID mỗi type giữ lựa chọn qua đổi tên/khởi động lại. Xóa yêu cầu không còn nơi gọi. Undo asset không hoàn tác refactor script: sau khi Undo asset đã Apply, hãy Redo và đổi ID qua draft/Preview. Apply chặn key không khớp giữa asset và output. Giữ topic suffix và channel ID ổn định qua cập nhật; commit Settings và mã sinh trong repo game.
-3. Trong Local Notifications, tắt Automatically request permission on app open, Apply catalog và chọn Android small icon. Trong Cloud, chọn target, Check configuration, Preview push setup rồi Apply push setup. Lặp lại cho từng nền tảng được phát hành. Kiểm APNs key trong Cloud Messaging và entitlement trong bản iOS đã ký.
-4. Thêm PushSdk.Boot vào profile; bước này mặc định chạy Background và yêu cầu Firebase cùng Notifications Core. Khi dùng Consent, chạy Consent trước Firebase. Pre-init Android tắt Messaging auto-init và thu thập Analytics khi Cloud bật. Firebase Analytics 5.0.1 áp dụng chính sách thu thập sau Consent và khi lựa chọn thay đổi. Khi Cloud tắt, manifest chỉ đặt cờ Messaging.
-5. Trên Unity thread, gọi PushSdk.SetLocale(savedGameLocale) trước khi khởi động profile nếu đã biết ngôn ngữ, và mỗi khi đổi ngôn ngữ. Cloud lưu locale của bản cài để dùng lần khởi chạy sau; null chọn locale đã cấu hình.
+1. Mở **RiseOn > Notification > Cloud**, tạo Settings và chọn slug game, QA/Production, locale mặc định. Dùng các dự án Firebase riêng cho QA và production.
+2. Khai báo các type Notification, chọn Apply runtime để lưu asset và sinh PushTypes.cs dưới Assets/RiseOn/Notification.Cloud/Generated/. Khi đổi ID, dùng Preview renames, xem nơi gọi/số reference rồi Refactor callers và Apply runtime. GUID mỗi type giữ lựa chọn qua đổi tên/khởi động lại. Xóa yêu cầu không còn nơi gọi. Undo asset không hoàn tác refactor script: sau khi Undo asset đã Apply, hãy Redo và đổi ID qua draft/Preview. Apply chặn key không khớp giữa asset và output. Giữ topic suffix và channel ID ổn định qua cập nhật; commit Settings và mã sinh trong repo game.
+3. Trong Local Notification, tắt Automatically request permission on app open, Apply catalog và chọn Android small icon. Trong Cloud, chọn target, Check configuration, Preview push setup rồi Apply push setup. Lặp lại cho từng nền tảng được phát hành. Kiểm APNs key trong Cloud Messaging và entitlement trong bản iOS đã ký.
+4. Thêm NotificationCloudSdk.Boot vào profile; bước này mặc định chạy Background và yêu cầu Firebase cùng Notification Core. Khi dùng Consent, chạy Consent trước Firebase. Pre-init Android tắt Messaging auto-init và thu thập Analytics khi Cloud bật. Firebase Analytics 5.0.1 áp dụng chính sách thu thập sau Consent và khi lựa chọn thay đổi. Khi Cloud tắt, manifest chỉ đặt cờ Messaging.
+5. Trên Unity thread, gọi NotificationCloudSdk.SetLocale(savedGameLocale) trước khi khởi động profile nếu đã biết ngôn ngữ, và mỗi khi đổi ngôn ngữ. Cloud lưu locale của bản cài để dùng lần khởi chạy sau; null chọn locale đã cấu hình.
 6. Sau onboarding, xin quyền bằng NotificationSdk.RequestPermission() từ thao tác của người chơi. Sau khi bị từ chối, game có thể cung cấp NotificationSdk.OpenSettings().
 
 Android ghi activity mở thông báo theo launcher manifest: mặc định com.google.firebase.MessagingUnityPlayerActivity hoặc class activity/alias tùy chỉnh đã khai báo. Apply và build lại sau khi đổi launcher.
@@ -74,9 +74,9 @@ Không sửa PushTypes.cs bằng tay. Apply so sánh toàn bộ output với Set
 
 ## Type và sự đồng ý
 
-Type thông thường mặc định bật. Sau Boot thành công, dùng PushSdk.IsEnabled(PushTypes.Event) và PushSdk.SetEnabled(PushTypes.Event, enabled) cho công tắc trong game. Mỗi type có một Android channel mà người chơi có thể tắt trong Settings OS.
+Type thông thường mặc định bật. Sau Boot thành công, dùng NotificationCloudSdk.IsEnabled(PushTypes.Event) và NotificationCloudSdk.SetEnabled(PushTypes.Event, enabled) cho công tắc trong game. Mỗi type có một Android channel mà người chơi có thể tắt trong Settings OS.
 
-Type yêu cầu đồng ý tường minh cấu hình nội dung và phiên bản nội dung. Gọi await PushSdk.RequestConsent(PushTypes.Offer) từ thao tác người chơi để hỏi tối đa một lần cho mỗi quyết định ở phiên bản hiện tại. UI tùy chỉnh có thể gọi PushSdk.SetEnabled(PushTypes.Offer, true, "v1") sau khi người chơi chấp thuận phiên bản nội dung đó. Tắt bằng PushSdk.SetEnabled(PushTypes.Offer, false). GetConsent trả quyết định/thời điểm/phiên bản; IsEnabled áp dụng phiên bản hiện tại.
+Type yêu cầu đồng ý tường minh cấu hình nội dung và phiên bản nội dung. Gọi await NotificationCloudSdk.RequestConsent(PushTypes.Offer) từ thao tác người chơi để hỏi tối đa một lần cho mỗi quyết định ở phiên bản hiện tại. UI tùy chỉnh có thể gọi NotificationCloudSdk.SetEnabled(PushTypes.Offer, true, "v1") sau khi người chơi chấp thuận phiên bản nội dung đó. Tắt bằng NotificationCloudSdk.SetEnabled(PushTypes.Offer, false). GetConsent trả quyết định/thời điểm/phiên bản; IsEnabled áp dụng phiên bản hiện tại.
 
 Hộp thoại UI Toolkit mặc định theo Light/Dark và cho cuộn nội dung điều khoản. Prefab tùy chỉnh yêu cầu UIDocument ở gốc, các Label consent-title/consent-body và Button consent-accept/consent-decline; gói cung cấp nội dung theo type.
 
@@ -92,7 +92,7 @@ Tắt type dừng ngay banner/điều hướng Cloud và gỡ topic. Khi offline
 Đăng ký Opened sau khi router/dữ liệu người chơi sẵn sàng; += có thể giao đồng bộ lần chạm đang chờ trên Unity thread. Hủy đăng ký khi thay thế/hủy router. Dùng ReceivedInForeground cho banner trong ứng dụng và dùng cùng handler khi người chơi chạm banner.
 
 ```csharp
-using RiseOn.Notifications.Cloud;
+using RiseOn.Notification.Cloud;
 
 public interface IGameRouter {
     bool CanOpenEvent(string eventId);
@@ -104,10 +104,10 @@ public sealed class PushRouting : System.IDisposable {
 
     public PushRouting(IGameRouter readyRouter) {
         router = readyRouter;
-        PushSdk.Opened += Route;
+        NotificationCloudSdk.Opened += Route;
     }
 
-    public void Dispose() => PushSdk.Opened -= Route;
+    public void Dispose() => NotificationCloudSdk.Opened -= Route;
 
     private void Route(PushMessage message) {
         if (message.Route is not "events/summer" || message.CampaignId is not "summer-launch") return;
@@ -134,17 +134,17 @@ Cài gcloud, chọn chế độ và dùng Sign in để chạy gcloud auth appli
 
 Tài khoản cần cloudmessaging.messages.create (Firebase Cloud Messaging API Admin); ADC còn cần serviceusage.services.use (Service Usage Consumer). Bật Firebase Cloud Messaging API (fcm.googleapis.com). Lỗi 401 yêu cầu đăng nhập lại/kiểm tra/Refresh; 403 chỉ tới IAM/scope; API bị tắt được báo riêng. Tham khảo [ADC và REST](https://cloud.google.com/docs/authentication/rest).
 
-Chọn type/target, soạn nội dung rồi Preview payload. Type đồng ý tường minh chỉ cho phép topic opt-in đã cấu hình. Validate without sending dùng FCM validate_only. Send notification yêu cầu gõ lại đúng project ID và target cho production hoặc .all. Tạo preview lại nếu project, tài khoản hoặc draft đổi. Lịch sử đã che token/FID lưu tại UserSettings/RiseOn/Notifications.Cloud/history.jsonl. Analytics label hỗ trợ so sánh giao nhận trong Console. Tham khảo [FCM HTTP v1](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages/send).
+Chọn type/target, soạn nội dung rồi Preview payload. Type đồng ý tường minh chỉ cho phép topic opt-in đã cấu hình. Validate without sending dùng FCM validate_only. Send notification yêu cầu gõ lại đúng project ID và target cho production hoặc .all. Tạo preview lại nếu project, tài khoản hoặc draft đổi. Lịch sử đã che token/FID lưu tại UserSettings/RiseOn/Notification.Cloud/history.jsonl. Analytics label hỗ trợ so sánh giao nhận trong Console. Tham khảo [FCM HTTP v1](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages/send).
 
-Open Notifications Composer mở cấu hình lịch, múi giờ, lặp, đối tượng Analytics hoặc A/B test trong Firebase Console của dự án đã xác minh. Campaign đồng ý tường minh phải chọn topic đã opt-in và đúng ID type trong data. Gửi từ Console tới Android phải chọn channel ID đã khai báo cho type; Compose tự điền. Tham khảo [Firebase Composer](https://firebase.google.com/docs/cloud-messaging/send/firebase-console).
+Open Notification Composer mở cấu hình lịch, múi giờ, lặp, đối tượng Analytics hoặc A/B test trong Firebase Console của dự án đã xác minh. Campaign đồng ý tường minh phải chọn topic đã opt-in và đúng ID type trong data. Gửi từ Console tới Android phải chọn channel ID đã khai báo cho type; Compose tự điền. Tham khảo [Firebase Composer](https://firebase.google.com/docs/cloud-messaging/send/firebase-console).
 
-QA kiểm trên thiết bị thật bằng token/FID đã xác minh, chạm lúc ứng dụng đang chạy/khởi động lạnh, channel bị tắt, ảnh iOS qua Notification Service Extension và chữ ký/môi trường APNs đúng. Debug Notifications Cloud ngoài Final cung cấp trạng thái và lệnh mô phỏng chạm/foreground. Android Firebase Messaging 13.17 dùng RegisterAsync và RegistrationReceived cho FID khi firebase_messaging_installation_id_enabled=true; GetTokenAsync/TokenReceived đã deprecated bị tắt trong chế độ đó. Sao chép QA registration ID và dùng Test FID trong Compose. firebase_messaging_auto_init_enabled=false chỉ tắt đăng ký tự động; Cloud đăng ký tường minh sau khi chính sách/quyền cho phép. Tham khảo [source Unity 13.17](https://github.com/firebase/firebase-unity-sdk/blob/v13.17.0/messaging/src/FirebaseMessaging.cs), [Android FCM](https://firebase.google.com/docs/cloud-messaging/android/get-started) và [target HTTP v1](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages#Message).
+QA kiểm trên thiết bị thật bằng token/FID đã xác minh, chạm lúc ứng dụng đang chạy/khởi động lạnh, channel bị tắt, ảnh iOS qua Notification Service Extension và chữ ký/môi trường APNs đúng. Debug Notification Cloud ngoài Final cung cấp trạng thái và lệnh mô phỏng chạm/foreground. Android Firebase Messaging 13.17 dùng RegisterAsync và RegistrationReceived cho FID khi firebase_messaging_installation_id_enabled=true; GetTokenAsync/TokenReceived đã deprecated bị tắt trong chế độ đó. Sao chép QA registration ID và dùng Test FID trong Compose. firebase_messaging_auto_init_enabled=false chỉ tắt đăng ký tự động; Cloud đăng ký tường minh sau khi chính sách/quyền cho phép. Tham khảo [source Unity 13.17](https://github.com/firebase/firebase-unity-sdk/blob/v13.17.0/messaging/src/FirebaseMessaging.cs), [Android FCM](https://firebase.google.com/docs/cloud-messaging/android/get-started) và [target HTTP v1](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages#Message).
 
 ## Thành phần
 
 | Thành phần | Người đọc |
 |---|---|
-| [PushSdk và PushTypes](#hướng-dẫn-nhanh) | Lập trình viên game: Boot, lựa chọn, locale, callback |
+| [NotificationCloudSdk và PushTypes](#hướng-dẫn-nhanh) | Lập trình viên game: Boot, lựa chọn, locale, callback |
 | [Thiết lập Cloud](#hướng-dẫn-nhanh) | Người build: cấu hình, channel, icon, APNs |
 | [Compose](#gửi-và-lập-lịch) | Người vận hành: soạn, kiểm tra, gửi, xem lịch sử |
 

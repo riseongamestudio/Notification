@@ -5,15 +5,15 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using RiseOn.Core.Editor;
-using RiseOn.Notifications.Generation;
+using RiseOn.Notification.Generation;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Compilation;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal static class NotificationCompiler {
-        internal const string Input = "Assets/RiseOn/Notifications/Generated/Notifications.RiseOnNotificationsGenerator.additionalfile";
-        internal const string Catalog = "Assets/RiseOn/Notifications/Resources/RiseOnNotificationCatalog.asset";
+        internal const string Input = "Assets/RiseOn/Notification/Generated/Notification.RiseOnNotificationGenerator.additionalfile";
+        internal const string Catalog = "Assets/RiseOn/Notification/Resources/RiseOnNotificationCatalog.asset";
         internal const string Snapshot = "UserSettings/RiseOnNotificationsSnapshot.json";
         internal const string Refactored = "UserSettings/RiseOnNotificationsRefactored.txt";
         [Serializable] private sealed class Saved { public string project, data; public SavedDefinition[] definitions; }
@@ -22,7 +22,7 @@ namespace RiseOn.Notifications.Editor {
             using var sha = SHA256.Create(); return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(Canonical(settings)))).Replace("-", "").ToLowerInvariant();
         }
         internal static string Canonical(NotificationProjectSettings settings) {
-            var text = new StringBuilder("Notifications:2{");
+            var text = new StringBuilder("Notification:2{");
             using var project = new SerializedObject(settings);
             AppendProperty(project.FindProperty("outputNamespace"), text, new());
             AppendProperty(project.FindProperty("outputAssembly"), text, new());
@@ -116,10 +116,10 @@ namespace RiseOn.Notifications.Editor {
         }
         private static void AppendNumbers(StringBuilder text, params double[] values) { foreach (var value in values) text.Append('|').Append(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)); }
         internal static string OutputPath(NotificationProjectSettings settings) {
-            if (settings.outputAssembly is "Assembly-CSharp") return "Assets/RiseOn/Notifications/Generated/Notifications.g.cs";
+            if (settings.outputAssembly is "Assembly-CSharp") return "Assets/RiseOn/Notification/Generated/Notification.g.cs";
             var asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly);
             if (string.IsNullOrEmpty(asmdef) || !asmdef.StartsWith("Assets/", StringComparison.Ordinal)) throw new InvalidOperationException("Choose a game assembly defined under Assets.");
-            return "Assets/RiseOn/Notifications/Generated/Notifications.g.cs";
+            return "Assets/RiseOn/Notification/Generated/Notification.g.cs";
         }
         internal static string BuildCode(NotificationProjectSettings settings) { return NotificationCode.Build(settings.outputNamespace, Hash(settings), settings.data.definitions.Select(x => (x.guid, x.key))); }
         internal static string BuildInput(NotificationProjectSettings settings) {
@@ -127,7 +127,7 @@ namespace RiseOn.Notifications.Editor {
         }
         internal static bool IsApplied(NotificationProjectSettings settings) { return settings != null && File.Exists(Input) && File.ReadAllText(Input).Replace("\r\n", "\n") == BuildInput(settings) && File.Exists(OutputPath(settings)) && File.ReadAllText(OutputPath(settings)).Replace("\r\n", "\n") == BuildCode(settings) && AssetDatabase.LoadAssetAtPath<NotificationSettings>(Catalog)?.hash == Hash(settings); }
         internal static Type OutputType(NotificationProjectSettings settings) {
-            return AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(x => x.GetName().Name == settings.outputAssembly)?.GetType(settings.outputNamespace + ".Notifications") ?? throw new InvalidOperationException("The last applied Notifications type is not compiled/resolvable. Restore that type before previewing usages or renames.");
+            return AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(x => x.GetName().Name == settings.outputAssembly)?.GetType(settings.outputNamespace + ".Notification") ?? throw new InvalidOperationException("The last applied Notification type is not compiled/resolvable. Restore that type before previewing usages or renames.");
         }
         internal static List<(string From, string To)> Renames(NotificationProjectSettings settings) {
             var old = Previous(); return settings.data.definitions.Where(x => old.TryGetValue(x.guid, out var key) && key != x.key).Select(x => (old[x.guid], x.key)).ToList();
@@ -140,7 +140,7 @@ namespace RiseOn.Notifications.Editor {
             if (old.TryGetValue(definition.guid, out var key)) {
                 var plan = CodeRename.Preview(OutputType(settings), new[] { (key, "__DeletedNotification" + definition.guid) }); found.AddRange(plan.Paths);
             }
-            foreach (var path in AssetFindUtils.Paths("t:Object").Where(x => x.StartsWith("Assets/", StringComparison.Ordinal) && !x.EndsWith(".cs", StringComparison.Ordinal) && x is not NotificationProjectSettings.Path && x is not Catalog && !x.StartsWith(NotificationProjectSettings.Folder + "/Editor/Definitions/", StringComparison.Ordinal))) {
+            foreach (var path in AssetFindUtility.Paths("t:Object").Where(x => x.StartsWith("Assets/", StringComparison.Ordinal) && !x.EndsWith(".cs", StringComparison.Ordinal) && x is not NotificationProjectSettings.Path && x is not Catalog && !x.StartsWith(NotificationProjectSettings.Folder + "/Editor/Definitions/", StringComparison.Ordinal))) {
                 if (AssetDatabase.GetDependencies(path, false).Contains(AssetDatabase.GetAssetPath(definition))) found.Add(path);
             }
             return found.Distinct().ToArray();
@@ -167,7 +167,7 @@ namespace RiseOn.Notifications.Editor {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Catalog)); AssetDatabase.Refresh();
             var catalog = AssetDatabase.LoadAssetAtPath<NotificationSettings>(Catalog);
             if (catalog == null) { catalog = ScriptableObject.CreateInstance<NotificationSettings>(); AssetDatabase.CreateAsset(catalog, Catalog); }
-            Undo.RecordObject(catalog, "Apply Notifications catalog");
+            Undo.RecordObject(catalog, "Apply Notification catalog");
             EditorUtility.CopySerialized(settings.data, catalog);
             var existing = AssetDatabase.LoadAllAssetsAtPath(Catalog).OfType<NotificationDefinition>().ToDictionary(x => x.guid);
             catalog.definitions = settings.data.definitions.OrderBy(x => x.guid, StringComparer.Ordinal).Select(source => {
@@ -179,9 +179,9 @@ namespace RiseOn.Notifications.Editor {
             foreach (var removed in existing.Values.Where(x => !current.Contains(x.guid))) Undo.DestroyObjectImmediate(removed);
             catalog.hash = Hash(settings); EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssetIfDirty(catalog);
             var output = OutputPath(settings); Directory.CreateDirectory(System.IO.Path.GetDirectoryName(output));
-            const string assemblyReference = "Assets/RiseOn/Notifications/Generated/Notifications.asmref";
+            const string assemblyReference = "Assets/RiseOn/Notification/Generated/Notification.asmref";
             if (settings.outputAssembly is "Assembly-CSharp") {
-                if (File.Exists(assemblyReference) && !AssetDatabase.DeleteAsset(assemblyReference)) throw new IOException("Could not remove Notifications assembly reference.");
+                if (File.Exists(assemblyReference) && !AssetDatabase.DeleteAsset(assemblyReference)) throw new IOException("Could not remove Notification assembly reference.");
             } else {
                 var asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly);
                 var reference = "{\"reference\":\"GUID:" + AssetDatabase.AssetPathToGUID(asmdef) + "\"}";
@@ -189,7 +189,7 @@ namespace RiseOn.Notifications.Editor {
                 AssetDatabase.ImportAsset(assemblyReference);
             }
             var code = BuildCode(settings).Replace("\n", "\r\n"); if (!File.Exists(output) || File.ReadAllText(output) != code) File.WriteAllText(output, code, new UTF8Encoding(true));
-            if (previousOutput != null && previousOutput != output && !AssetDatabase.DeleteAsset(previousOutput)) throw new IOException("Could not remove the previous Notifications generated output: " + previousOutput);
+            if (previousOutput != null && previousOutput != output && !AssetDatabase.DeleteAsset(previousOutput)) throw new IOException("Could not remove the previous Notification generated output: " + previousOutput);
             var input = BuildInput(settings); if (!File.Exists(Input) || File.ReadAllText(Input) != input) File.WriteAllText(Input, input, new UTF8Encoding(false));
             var snapshot = new Saved { project = EditorJsonUtility.ToJson(settings), data = EditorJsonUtility.ToJson(settings.data), definitions = settings.data.definitions.Select(x => new SavedDefinition { guid = x.guid, json = EditorJsonUtility.ToJson(x) }).ToArray() };
             Directory.CreateDirectory("UserSettings"); File.WriteAllText(Snapshot, JsonUtility.ToJson(snapshot));
@@ -200,7 +200,7 @@ namespace RiseOn.Notifications.Editor {
         internal static void Revert(NotificationProjectSettings settings) {
             if (!File.Exists(Snapshot)) throw new InvalidOperationException("No matching local Apply snapshot.");
             var saved = JsonUtility.FromJson<Saved>(File.ReadAllText(Snapshot));
-            Undo.RecordObjects(new UnityEngine.Object[] { settings, settings.data }.Concat(settings.data.definitions.Cast<UnityEngine.Object>()).ToArray(), "Revert Notifications authoring");
+            Undo.RecordObjects(new UnityEngine.Object[] { settings, settings.data }.Concat(settings.data.definitions.Cast<UnityEngine.Object>()).ToArray(), "Revert Notification authoring");
             EditorJsonUtility.FromJsonOverwrite(saved.project, settings); EditorJsonUtility.FromJsonOverwrite(saved.data, settings.data);
             foreach (var item in saved.definitions) {
                 var definition = AssetDatabase.LoadAssetAtPath<NotificationDefinition>(AssetDatabase.GUIDToAssetPath(item.guid)) ?? throw new InvalidOperationException("Restore missing definition asset/meta: " + item.guid);

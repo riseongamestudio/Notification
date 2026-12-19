@@ -1,8 +1,8 @@
-﻿# Notifications tests
+﻿# Notification tests
 
-Testers use an isolated project/package copy and Unity 6000.7.19f1 in batchmode with a finite timeout, never the source package or a game project. Install licensed Odin and define ODIN_INSPECTOR_4_1 for Editor/Android/iOS. Add Notifications and Bootstrapper to testables for BootHarness/PrebuildSetup. The optional Odin Mathematics module requires com.unity.mathematics. Without Odin, only the independent Requirements assemblies may report the Odin requirement.
+Testers use an isolated project/package copy and Unity 6000.7.19f1 in batchmode with a finite timeout, never the source package or a game project. Install licensed Odin and define ODIN_INSPECTOR_4_1 for Editor/Android/iOS. Add Notification and Bootstrap to testables for BootHarness/PrebuildSetup. The optional Odin Mathematics module requires com.unity.mathematics. Without Odin, only the independent Requirements assemblies may report the Odin requirement.
 
-Create a game-assembly marker script, call RiseOn.Notifications.Tests.NotificationBatch.Prepare, and wait for compilation. The fixture creates catalog/content and local setup. Configure Debug settings as documented by Debug before Play. Run EditMode with `-runTests -testPlatform EditMode -assemblyNames RiseOn.Notifications.Tests` and PlayMode with `-testFilter RiseOn.Notifications.Tests`. Give each run its own -testResults and do not pass -quit to the test runner. CompileTargets, BuildAndroid, and ExportIOS on NotificationBatch are explicit fixture commands.
+Create a game-assembly marker script, call RiseOn.Notification.Tests.NotificationBatch.Prepare, and wait for compilation. The fixture creates catalog/content and local setup. Configure Debug settings as documented by Debug before Play. Run EditMode with `-runTests -testPlatform EditMode -assemblyNames RiseOn.Notification.Tests` and PlayMode with `-testFilter RiseOn.Notification.Tests`. Give each run its own -testResults and do not pass -quit to the test runner. CompileTargets, BuildAndroid, and ExportIOS on NotificationBatch are explicit fixture commands.
 
 | Group | Automated evidence |
 |---|---|
@@ -20,6 +20,6 @@ Canonical hash stability is also checked by RunCanonicalHashProcesses.ps1. It la
 
 Simulation does not prove device delivery. Fresh install, denial/swipe, OS settings, channel mute, real cold/warm taps, reboot/Doze/Focus/Summary, clock/zone changes while stopped, force-stop, and release stripping require Android/iOS acceptance. There is no absolute exactly-once guarantee for a crash after callback and before commit. Keep each acceptance run's XML/logs outside the repository.
 
-For native builds, select the active target when starting Unity: `-buildTarget Android -executeMethod RiseOn.Notifications.Tests.NotificationBatch.BuildAndroid` or `-buildTarget iOS -executeMethod RiseOn.Notifications.Tests.NotificationBatch.ExportIOS`. BuildPlayerOptions.target alone, while Editor is on another target, does not compile Unity Notifications' native processor; validation blocks it. Both commands require -batchmode, -projectPath to the copy, -quit, -logFile, and a runner timeout. The Android fixture uses ARM64 IL2CPP, Minimal stripping, and minifyRelease, without a game keystore.
+For native builds, select the active target when starting Unity: `-buildTarget Android -executeMethod RiseOn.Notification.Tests.NotificationBatch.BuildAndroid` or `-buildTarget iOS -executeMethod RiseOn.Notification.Tests.NotificationBatch.ExportIOS`. BuildPlayerOptions.target alone, while Editor is on another target, does not compile Unity Notification' native processor; validation blocks it. Both commands require -batchmode, -projectPath to the copy, -quit, -logFile, and a runner timeout. The Android fixture uses ARM64 IL2CPP, Minimal stripping, and minifyRelease, without a game keystore.
 
 [Root README](../README.md)

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     [Serializable]
     internal sealed class PushType {
         [SerializeField, HideInInspector] internal string guid = Guid.NewGuid().ToString("N");
@@ -40,7 +40,7 @@ namespace RiseOn.Notifications.Cloud {
         [SerializeField] internal bool iosProductionSigning;
         [SerializeField] internal bool iosImageExtension;
         [SerializeField] internal List<PushType> types = new() {
-            new() { id = "event", displayName = "Game events", channelId = "com.riseon.notifications.cloud",
+            new() { id = "event", displayName = "Game events", channelId = "com.riseon.notification.cloud",
                 channelDescription = "Game events", topicSuffix = "event" }
         };
 
@@ -53,7 +53,7 @@ namespace RiseOn.Notifications.Cloud {
         internal static bool IsId(string value) => Regex.IsMatch(value ?? "", @"\A[a-z0-9][a-z0-9-]{0,62}\z");
 
         internal void Validate() {
-            if (!HasNamespace) throw new InvalidOperationException("Set a lowercase game slug and select QA or Production in Notifications > Cloud.");
+            if (!HasNamespace) throw new InvalidOperationException("Set a lowercase game slug and select QA or Production in Notification > Cloud.");
             ValidateTypes();
             NormalizeLocale(defaultLocale);
         }
@@ -70,7 +70,7 @@ namespace RiseOn.Notifications.Cloud {
                 if (!IsId(type.id) || !ids.Add(type.id) || string.IsNullOrWhiteSpace(type.displayName))
                     throw new InvalidOperationException("Every notification type needs a unique lowercase ID and a display name.");
                 if (!Regex.IsMatch(type.channelId ?? "", @"\A[a-z0-9][a-z0-9._-]{0,99}\z") ||
-                    type.channelId is "com.riseon.notifications.reminders" || !channels.Add(type.channelId))
+                    type.channelId is "com.riseon.notification.reminders" || !channels.Add(type.channelId))
                     throw new InvalidOperationException("Give each notification type a unique Android channel ID separate from local reminders.");
                 if (!IsId(type.topicSuffix) || !topics.Add(type.topicSuffix))
                     throw new InvalidOperationException("Give each notification type a unique lowercase topic suffix.");

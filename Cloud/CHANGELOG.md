@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking rename for `com.riseon.notification.cloud@3.0.0`: use `com.riseon.notification.cloud`, `RiseOn.Notification.Cloud`, and the package-segment Sdk name (`NotificationCloudSdk` when the pack exposes Boot). Replace XxxUtils with XxxUtility; update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
+
+
 ## [1.0.1] - 2026-12-12
 
 - Boot awaits Firebase's per-attempt readiness and initial policy/registration/topic synchronization. Initial failures are retryable, cancellation terminates startup, and late canceled vendor failures do not fault abandoned workers.

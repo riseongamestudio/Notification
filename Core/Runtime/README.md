@@ -1,4 +1,4 @@
-# Runtime Notifications
+# Runtime Notification
 
 Game developers use NotificationSdk after the Boot outcome permits dependents. Mutations run on the Unity thread; getters never initialize. SetReminder persists one entry per type before returning Stored, including the resolved instant and expiry. At preserves an instant, After resolves at call time, and Local(date,time) uses the zone at call time. Restart never resets delay or changes the stored desired zone. Ambiguous/invalid DST times are rejected; expired times are not clamped.
 

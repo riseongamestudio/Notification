@@ -6,22 +6,22 @@ using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using UnityEditor;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal sealed class NotificationProjectSettings : ScriptableObject {
-        internal const string Folder = "Assets/RiseOn/Notifications";
-        internal const string Path = Folder + "/Editor/Notifications.asset";
+        internal const string Folder = "Assets/RiseOn/Notification";
+        internal const string Path = Folder + "/Editor/Notification.asset";
         [SerializeField] internal string outputNamespace = "Game", outputAssembly = "Assembly-CSharp";
         [SerializeField, HideInInspector] internal NotificationSettings data;
         internal static NotificationProjectSettings Find() {
-            var paths = AssetFindUtils.Paths("t:NotificationProjectSettings").ToArray();
-            if (paths.Length > 1) throw new InvalidOperationException("Multiple Notifications authoring assets: " + string.Join(", ", paths));
+            var paths = AssetFindUtility.Paths("t:NotificationProjectSettings").ToArray();
+            if (paths.Length > 1) throw new InvalidOperationException("Multiple Notification authoring assets: " + string.Join(", ", paths));
             return paths.Length is 0 ? null : AssetDatabase.LoadAssetAtPath<NotificationProjectSettings>(paths[0]);
         }
         internal static NotificationProjectSettings Create() {
-            if (Find() != null) throw new InvalidOperationException("Notifications settings already exist.");
+            if (Find() != null) throw new InvalidOperationException("Notification settings already exist.");
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)); AssetDatabase.Refresh();
             var asset = CreateInstance<NotificationProjectSettings>(); asset.data = CreateInstance<NotificationSettings>(); asset.data.name = "Notification authoring";
-            AssetDatabase.CreateAsset(asset, Path); AssetDatabase.AddObjectToAsset(asset.data, asset); Undo.RegisterCreatedObjectUndo(asset, "Create Notifications settings"); DeferredSave.Request(asset); return asset;
+            AssetDatabase.CreateAsset(asset, Path); AssetDatabase.AddObjectToAsset(asset.data, asset); Undo.RegisterCreatedObjectUndo(asset, "Create Notification settings"); DeferredSave.Request(asset); return asset;
         }
         internal NotificationDefinition Add(NotificationDefinition duplicate = null) {
             Directory.CreateDirectory(Folder + "/Editor/Definitions"); AssetDatabase.Refresh();

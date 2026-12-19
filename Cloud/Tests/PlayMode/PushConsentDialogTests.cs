@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Notifications.Cloud.PlayTests {
+namespace RiseOn.Notification.Cloud.PlayTests {
     public sealed class PushConsentDialogTests {
         [UnityTest]
         public IEnumerator DialogUsesConfiguredCopyAndWaitsForAnExplicitChoice() {

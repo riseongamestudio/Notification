@@ -1,0 +1,24 @@
+{
+  "name": "RiseOn.Notification.Tests",
+  "rootNamespace": "RiseOn.Notification.Tests",
+  "references": [
+    "RiseOn.Notification",
+    "RiseOn.Notification.Editor",
+    "RiseOn.Proposition",
+    "RiseOn.Serialization",
+    "RiseOn.Core.Editor",
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Testing",
+    "Unity.Notifications"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

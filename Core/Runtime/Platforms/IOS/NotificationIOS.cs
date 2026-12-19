@@ -5,7 +5,7 @@ using System.Threading;
 using Unity.Notifications.iOS;
 using UnityEngine;
 [assembly: UnityEngine.Scripting.AlwaysLinkAssembly]
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationIOS : INotificationBackend {
         private readonly NotificationHost host;
         private static iOSNotificationCenter.NotificationReceivedCallback foreground;

@@ -3,9 +3,9 @@ using System.Linq;
 using System.Xml.Linq;
 using UnityEditor.Build;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static class PushAndroidExport {
-        private const string Generated = "RiseOn Notifications Cloud";
+        private const string Generated = "RiseOn Notification Cloud";
         private static readonly XNamespace android = "http://schemas.android.com/apk/res/android";
         private static readonly XName nameAttribute = android + "name";
 
@@ -27,7 +27,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
         internal static void Merge(XDocument destination, XElement source) {
             var manifest = destination.Root;
             var app = manifest?.Element("application") ??
-                throw new BuildFailedException("Notifications Cloud could not locate the unityLibrary application manifest.");
+                throw new BuildFailedException("Notification Cloud could not locate the unityLibrary application manifest.");
             foreach (var marker in app.Nodes().OfType<XComment>().Where(node => node.Value is Generated).ToArray()) {
                 if (marker.NextNode is XElement metadata && metadata.Name is { LocalName: "meta-data", NamespaceName: "" }) metadata.Remove();
                 marker.Remove();

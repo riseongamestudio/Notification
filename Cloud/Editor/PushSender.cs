@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal readonly struct PushProject {
         internal readonly string id, androidApp, iosApp, account, accessProblem;
         internal readonly bool supportsMessaging;
@@ -50,7 +50,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
     }
 
     internal sealed class PushSender {
-        internal const string HistoryPath = "UserSettings/RiseOn/Notifications.Cloud/history.jsonl";
+        internal const string HistoryPath = "UserSettings/RiseOn/Notification.Cloud/history.jsonl";
         private static readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false }) {
             Timeout = TimeSpan.FromSeconds(30)
         };

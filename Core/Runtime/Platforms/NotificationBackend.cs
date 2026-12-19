@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NativeOpen { internal string payload, native; internal RemoteNotificationResponse remote; }
     internal interface INotificationBackend {
         NotificationSource Source { get; }
@@ -18,17 +18,17 @@ namespace RiseOn.Notifications {
         void OpenSettings();
     }
     internal static class NotificationPlatform {
-        internal const string Channel = "com.riseon.notifications.reminders";
+        internal const string Channel = "com.riseon.notification.reminders";
         internal const string SmallIcon = NotificationAndroidChannels.SmallIcon;
         internal const string LargeIcon = "riseon_notification_large";
         internal static Func<NotificationHost, INotificationBackend> android, ios, editor;
         internal static bool Supports(RuntimePlatform platform) { return platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer or RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor; }
         internal static INotificationBackend Create(NotificationHost host) {
             return Application.platform switch {
-                RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor => editor?.Invoke(host) ?? throw new InvalidOperationException("Notifications Editor adapter is missing."),
-                RuntimePlatform.Android => android?.Invoke(host) ?? throw new InvalidOperationException("Notifications Android adapter is missing."),
-                RuntimePlatform.IPhonePlayer => ios?.Invoke(host) ?? throw new InvalidOperationException("Notifications iOS adapter is missing."),
-                _ => throw new PlatformNotSupportedException("Notifications supports Android, iOS, and Editor simulation.")
+                RuntimePlatform.WindowsEditor or RuntimePlatform.OSXEditor or RuntimePlatform.LinuxEditor => editor?.Invoke(host) ?? throw new InvalidOperationException("Notification Editor adapter is missing."),
+                RuntimePlatform.Android => android?.Invoke(host) ?? throw new InvalidOperationException("Notification Android adapter is missing."),
+                RuntimePlatform.IPhonePlayer => ios?.Invoke(host) ?? throw new InvalidOperationException("Notification iOS adapter is missing."),
+                _ => throw new PlatformNotSupportedException("Notification supports Android, iOS, and Editor simulation.")
             };
         }
     }

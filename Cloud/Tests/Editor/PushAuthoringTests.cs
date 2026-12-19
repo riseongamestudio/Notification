@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Notifications.Cloud.Editor;
+using RiseOn.Notification.Cloud.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Tests {
+namespace RiseOn.Notification.Cloud.Tests {
     public sealed class PushAuthoringTests {
         [TestCase(false, false)]
         [TestCase(true, false)]

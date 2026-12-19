@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
-using RiseOn.Notifications.Editor;
+using RiseOn.Notification.Editor;
 using RiseOn.Firebase.Editor;
 using Unity.Notifications;
 using Unity.Notifications.iOS;
@@ -17,7 +17,7 @@ using NativeSettings = Unity.Notifications.NotificationSettings;
 
 // Cloud intentionally configures the shared native notification settings.
 #pragma warning disable NTF100
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal enum PushFix { None, Setup, LocalSettings, PlayerSettings, FirebaseSettings, FirebaseAsset, Apns, Policy, Packages }
 
     internal readonly struct PushIssue {
@@ -38,9 +38,9 @@ namespace RiseOn.Notifications.Cloud.Editor {
     }
 
     internal sealed class PushBuildSetup : IPreprocessBuildWithReport {
-        internal const string Root = "Assets/RiseOn/Notifications.Cloud";
+        internal const string Root = "Assets/RiseOn/Notification.Cloud";
         internal const string AssetPath = Root + "/Resources/" + PushSettings.Resource + ".asset";
-        private const string GeneratedAndroid = "ProjectSettings/RiseOn/Notifications.Cloud/Android";
+        private const string GeneratedAndroid = "ProjectSettings/RiseOn/Notification.Cloud/Android";
         internal const string AndroidManifest = GeneratedAndroid + "/AndroidManifest.xml";
         internal const string AndroidColors = GeneratedAndroid + "/riseon_notifications_cloud_colors.xml";
         internal const string ActivityMetadata = "custom_notification_android_activity";
@@ -58,7 +58,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             var settings = ReadSettings();
             var errors = Collect(settings, target).Where(issue => issue.blocking).ToArray();
             if (errors.Length > 0)
-                throw new BuildFailedException("Notifications Cloud setup requires attention.\n" + string.Join("\n", errors.Select(issue => issue.ToString())));
+                throw new BuildFailedException("Notification Cloud setup requires attention.\n" + string.Join("\n", errors.Select(issue => issue.ToString())));
         }
 
         internal static PushSettings ReadSettings() { return AssetDatabase.LoadAssetAtPath<PushSettings>(AssetPath); }
@@ -69,14 +69,14 @@ namespace RiseOn.Notifications.Cloud.Editor {
             AssetDatabase.Refresh();
             var asset = ScriptableObject.CreateInstance<PushSettings>();
             AssetDatabase.CreateAsset(asset, AssetPath);
-            Undo.RegisterCreatedObjectUndo(asset, "Create Notifications Cloud settings");
+            Undo.RegisterCreatedObjectUndo(asset, "Create Notification Cloud settings");
             return asset;
         }
 
         internal static IReadOnlyList<PushIssue> Collect(PushSettings settings, BuildTarget target) {
             var issues = new List<PushIssue>();
             if (settings == null) {
-                issues.Add(new("settings.missing", "Create Notifications Cloud settings."));
+                issues.Add(new("settings.missing", "Create Notification Cloud settings."));
                 return issues;
             }
             if (!settings.enabledForGame) {
@@ -92,7 +92,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             catch (Exception error) { issues.Add(new("policy.invalid", error.Message, PushFix.Policy)); }
 
             var packages = PackageInfo.GetAllRegisteredPackages();
-            CheckPackage(packages, issues, "com.riseon.notifications", "2.1.0", minimum: true);
+            CheckPackage(packages, issues, "com.riseon.notification", "2.1.0", minimum: true);
             CheckPackage(packages, issues, "com.riseon.firebase", "6.1.0", minimum: true);
             CheckPackage(packages, issues, "com.google.firebase.app", "13.17.0");
             CheckPackage(packages, issues, "com.google.firebase.messaging", "13.17.0");
@@ -100,7 +100,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
 
             var local = Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
             if (local == null || local.autoRequestPermissionOnAppOpen)
-                issues.Add(new("permission.auto", "Apply local Notifications settings with Automatically request permission on app open disabled.", PushFix.LocalSettings));
+                issues.Add(new("permission.auto", "Apply local Notification settings with Automatically request permission on app open disabled.", PushFix.LocalSettings));
 
             if (target is BuildTarget.Android) {
                 var sdk = (int)PlayerSettings.Android.targetSdkVersion;
@@ -114,9 +114,9 @@ namespace RiseOn.Notifications.Cloud.Editor {
                     var small = data.DrawableResources.SingleOrDefault(binding =>
                 binding.Id is NotificationAndroidChannels.SmallIcon && binding.Type is NotificationIconType.Small);
                     if (small?.Asset == null || !small.Asset.isReadable || small.Asset.width != small.Asset.height || small.Asset.width < 48)
-                        issues.Add(new("android.smallIcon", "Bind a readable, square Android small icon of at least 48 pixels in local Notifications.", PushFix.LocalSettings));
+                        issues.Add(new("android.smallIcon", "Bind a readable, square Android small icon of at least 48 pixels in local Notification.", PushFix.LocalSettings));
                 } catch (InvalidOperationException) {
-                    issues.Add(new("android.smallIcon", "Remove duplicate Android small icon bindings in local Notifications.", PushFix.LocalSettings));
+                    issues.Add(new("android.smallIcon", "Remove duplicate Android small icon bindings in local Notification.", PushFix.LocalSettings));
                 } finally { UnityEngine.Object.DestroyImmediate(data); }
                 CheckAndroidManifest(settings, issues);
                 CheckLauncher(issues);
@@ -169,8 +169,8 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 ? "Generate the metadata for the unityLibrary Android export. Set FCM and Analytics auto-init flags to false, use the shared small icon and the push channel."
                 : "Disable Firebase Messaging auto-init. Leave Analytics collection to the project.",
             BuildTarget.iOS => settings.enabledForGame
-                ? "Enable Push Notifications capability, disable both automatic permission requests and foreground OS presentation, and select the configured APNs signing environment."
-                : "Cloud is disabled. Review shared iOS setup in Unity Mobile Notifications.",
+                ? "Enable Push Notification capability, disable both automatic permission requests and foreground OS presentation, and select the configured APNs signing environment."
+                : "Cloud is disabled. Review shared iOS setup in Unity Mobile Notification.",
             _ => throw new ArgumentException("Select Android or iOS.")
         }; }
 
@@ -202,7 +202,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 if (settings.useAccentColor) app.Add(Metadata(ColorMetadata, "resource", "@color/" + ColorName));
             }
             return new XElement("manifest", new XAttribute(XNamespace.Xmlns + "android", android.NamespaceName),
-                new XAttribute("package", "com.riseon.notifications.cloud.metadata"),
+                new XAttribute("package", "com.riseon.notification.cloud.metadata"),
                 new XElement("uses-permission", new XAttribute(android + "name", "android.permission.POST_NOTIFICATIONS")), app).ToString() + "\n";
 
             static XElement Metadata(string name, string type, string value) { return new("meta-data", new XAttribute(android + "name", name), new XAttribute(android + type, value)); }
