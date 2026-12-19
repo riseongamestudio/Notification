@@ -11,17 +11,17 @@ This package provides persistent local notification reminders and notification p
 - `com.unity.mobile.notifications` 2.5.0.
 - `com.unity.modules.uielements` 1.0.0.
 - `com.riseon.bootstrap` 6.0.2.
-- `com.riseon.debug` 5.0.7.
+- `com.riseon.debug` 5.0.8.
 - `com.riseon.proposition` 4.0.4.
 - `com.riseon.serialization` 5.0.0.
 
 ## Installation
 
-Add `com.riseon.notification` 5.0.7 to the project manifest through the RiseOn registry.
+Add `com.riseon.notification` 5.0.8 to the project manifest through the RiseOn registry.
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notification":"5.0.7"}}
+{"dependencies":{"com.riseon.notification":"5.0.8"}}
 ```
 <!-- /riseon:self-install -->
 
