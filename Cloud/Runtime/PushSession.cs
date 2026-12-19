@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     internal sealed class PushSession : IDisposable {
         private readonly CancellationTokenSource lifetime = new();
         private readonly PushInstallation installation;
@@ -82,7 +82,7 @@ namespace RiseOn.Notifications.Cloud {
         }
 
         internal PushType Type(PushTypeKey key) => Settings.FindType(key.Id) ??
-            throw new ArgumentException("Select a declared Notifications Cloud type.", nameof(key));
+            throw new ArgumentException("Select a declared Notification Cloud type.", nameof(key));
 
         internal bool Allows(PushMessage message) => Settings.FindType(message.Type.Id) is { } type &&
             State.Enabled(type) && (!android || !channels.TryGetValue(type.id, out var allowed) || allowed is not false);
@@ -106,7 +106,7 @@ namespace RiseOn.Notifications.Cloud {
                 next.decisions.Add(new() { typeGuid = type.guid, enabled = enabled, version = version,
                     changedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
             });
-            PushSdk.DiscardDisabled();
+            NotificationCloudSdk.DiscardDisabled();
             _ = QueueSync();
         }
 

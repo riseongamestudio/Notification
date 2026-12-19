@@ -6,12 +6,12 @@ using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static partial class PushSettingsProvider {
-        private const string Page = "Project/RiseOn/Notifications/Cloud";
+        private const string Page = "Project/RiseOn/Notification/Cloud";
         private const string FirebasePage = "Project/RiseOn/Firebase";
-        private const string RuntimeSection = "RiseOn.Notifications.Cloud.Runtime";
-        private const string BuildSection = "RiseOn.Notifications.Cloud.Build";
+        private const string RuntimeSection = "RiseOn.Notification.Cloud.Runtime";
+        private const string BuildSection = "RiseOn.Notification.Cloud.Build";
         private static readonly (string, string)[] environments = { ("QA", "qa"), ("Production", "prod") };
         private static readonly (string, int)[] targets = { ("Android", 0), ("iOS", 1) };
         private static int targetIndex;
@@ -26,7 +26,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
         private static bool Pending => draft != null && EditorJsonUtility.ToJson(draft) != baseline;
         private static BuildTarget Target => targetIndex is 0 ? BuildTarget.Android : BuildTarget.iOS;
 
-        [MenuItem("RiseOn/Notifications/Cloud")]
+        [MenuItem("RiseOn/Notification/Cloud")]
         private static void Open() => SettingsService.OpenProjectSettings(Page);
 
         [InitializeOnLoadMethod]
@@ -42,10 +42,10 @@ namespace RiseOn.Notifications.Cloud.Editor {
 
         private static void Draw() {
             using var page = SettingsPage.Begin();
-            if (error != null) HelpBoxUtils.Draw(error, MessageType.Error);
+            if (error != null) HelpBoxUtility.Draw(error, MessageType.Error);
             var settings = PushBuildSetup.ReadSettings();
             if (settings == null) {
-                if (HelpBoxUtils.Draw("Create settings to configure push notifications.", MessageType.Info, new GUIContent("Create settings")))
+                if (HelpBoxUtility.Draw("Create settings to configure push notifications.", MessageType.Info, new GUIContent("Create settings")))
                     Run(() => PushBuildSetup.CreateSettings());
                 return;
             }
@@ -53,15 +53,15 @@ namespace RiseOn.Notifications.Cloud.Editor {
             DeferredSave.Request(settings);
             if (issues != null) foreach (var issue in issues) DrawIssue(issue);
             var problem = RuntimeProblem(draft);
-            if (problem != null) HelpBoxUtils.Draw(problem, MessageType.Error);
+            if (problem != null) HelpBoxUtility.Draw(problem, MessageType.Error);
             var needsRefactor = problem == null && PushKeys.Renames(applied, draft).Count > 0;
             if (Pending) {
-                var choice = HelpBoxUtils.Draw("Runtime edits are waiting to be applied. They include notification type keys.",
+                var choice = HelpBoxUtility.Draw("Runtime edits are waiting to be applied. They include notification type keys.",
                     MessageType.Warning, (new GUIContent("Apply runtime"), problem == null && !needsRefactor), (new GUIContent("Discard edits"), true));
                 if (choice is 0) Run(ApplyRuntime);
                 if (choice is 1) LoadDraft(settings);
             } else if (problem == null && !PushKeys.Matches(PushKeys.Source(draft)) &&
-                HelpBoxUtils.Draw("The C# notification type keys need to be written.", MessageType.Info, new GUIContent("Apply runtime"))) {
+                HelpBoxUtility.Draw("The C# notification type keys need to be written.", MessageType.Info, new GUIContent("Apply runtime"))) {
                 Run(ApplyRuntime);
             }
 
@@ -74,7 +74,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 if (build.Open) DrawBuild(settings);
             }
             if (needsRefactor) {
-                HelpBoxUtils.Draw("Renamed keys need a caller preview. Refactoring scripts is separate from asset Undo.", MessageType.Info);
+                HelpBoxUtility.Draw("Renamed keys need a caller preview. Refactoring scripts is separate from asset Undo.", MessageType.Info);
                 if (GUILayout.Button("Preview renames")) Run(() => renameReview = PushKeys.Preview(applied, draft));
                 if (renameReview != null) {
                     EditorGUILayout.LabelField("Caller references", renameReview.References.ToString());
@@ -90,7 +90,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             asset.Update();
             Field(asset, "enabledForGame", "Enable Cloud");
             Field(asset, "gameSlug", "Game slug");
-            ChoiceFieldUtils.Value(new GUIContent("Environment"), environments, draft.environment, picked => {
+            ChoiceFieldUtility.Value(new GUIContent("Environment"), environments, draft.environment, picked => {
                 if (draft == null) return;
                 Undo.RecordObject(draft, "Select Cloud environment");
                 draft.environment = picked;
@@ -108,7 +108,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
         }
 
         private static void DrawBuild(PushSettings settings) {
-            ChoiceFieldUtils.Value(new GUIContent("Target"), targets, targetIndex, picked => {
+            ChoiceFieldUtility.Value(new GUIContent("Target"), targets, targetIndex, picked => {
                 targetIndex = picked;
                 issues = null;
                 showSetup = false;
@@ -117,7 +117,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             using (new EditorGUI.DisabledScope(Pending)) {
                 if (GUILayout.Button("Preview push setup")) showSetup = !showSetup;
                 if (showSetup) {
-                    HelpBoxUtils.Draw(PushBuildSetup.Preview(settings, Target), MessageType.Info);
+                    HelpBoxUtility.Draw(PushBuildSetup.Preview(settings, Target), MessageType.Info);
                     if (GUILayout.Button("Apply push setup")) Run(() => {
                         PushBuildSetup.Apply(settings, Target);
                         issues = PushBuildSetup.Collect(settings, Target);
@@ -131,7 +131,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             var label = issue.fix switch {
                 PushFix.Setup => "Review setup",
                 PushFix.Policy => "Review runtime",
-                PushFix.LocalSettings => "Local Notifications",
+                PushFix.LocalSettings => "Local Notification",
                 PushFix.PlayerSettings => "Player settings",
                 PushFix.Apns => "APNs config",
                 PushFix.FirebaseSettings => "Firebase settings",
@@ -139,12 +139,12 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 PushFix.Packages => "Package Manager",
                 _ => null
             };
-            if (!HelpBoxUtils.Draw(issue.message, issue.blocking ? MessageType.Error : MessageType.Warning,
+            if (!HelpBoxUtility.Draw(issue.message, issue.blocking ? MessageType.Error : MessageType.Warning,
                 label == null ? null : new GUIContent(label, issue.id))) return;
             switch (issue.fix) {
                 case PushFix.Setup: SessionState.SetBool(BuildSection, true); showSetup = true; break;
                 case PushFix.Policy: SessionState.SetBool(RuntimeSection, true); break;
-                case PushFix.LocalSettings: SettingsService.OpenProjectSettings("Project/RiseOn/Notifications"); break;
+                case PushFix.LocalSettings: SettingsService.OpenProjectSettings("Project/RiseOn/Notification"); break;
                 case PushFix.PlayerSettings: SettingsService.OpenProjectSettings("Project/Player"); break;
                 case PushFix.Apns:
                     var project = FirebaseMessagingEditor.GetVerifiedProjectId(BuildTarget.iOS);

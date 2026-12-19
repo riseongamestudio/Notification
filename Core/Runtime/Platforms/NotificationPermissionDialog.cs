@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationPermissionDialog : MonoBehaviour {
         private readonly TaskCompletionSource<bool?> completion = new();
         private PanelSettings panel;
@@ -29,7 +29,7 @@ namespace RiseOn.Notifications {
                 context.panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
                 context.panel.match = 0;
                 context.panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("NotificationPermissionTheme");
-                if (context.panel.themeStyleSheet == null) throw new InvalidOperationException("Notifications permission theme is missing.");
+                if (context.panel.themeStyleSheet == null) throw new InvalidOperationException("Notification permission theme is missing.");
                 var document = context.GetComponent<UIDocument>();
                 document.panelSettings = context.panel;
                 context.overlay = document.rootVisualElement;

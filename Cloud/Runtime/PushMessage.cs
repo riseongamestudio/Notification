@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     public enum PushSource { Android, IOS, Simulation }
 
     public sealed class PushMessage {

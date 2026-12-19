@@ -1,5 +1,5 @@
 ﻿using System;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     [Serializable]
     public readonly struct NotificationType : IEquatable<NotificationType> {
         private readonly string id;

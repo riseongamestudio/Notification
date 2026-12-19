@@ -6,7 +6,7 @@ using Unity.Notifications;
 using UnityEditor;
 using UnityEngine;
 using NativeSettings = Unity.Notifications.NotificationSettings;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     [Serializable] internal sealed class NativeValues {
         public List<string> m_Keys = new(), m_Values = new();
         internal string Get(string key) { var index = m_Keys.IndexOf(key); return index < 0 || index >= m_Values.Count ? null : m_Values[index]; }
@@ -37,9 +37,9 @@ namespace RiseOn.Notifications.Editor {
                 if (data.m_AndroidNotificationSettingsValues.Get("UnityNotificationAndroidScheduleExactAlarms") is not "0") issues.Add("Use inexact Android notifications with Apply local notification setup.");
                 if (icons && !data.DrawableResources.Any(x => x.Id is NotificationPlatform.SmallIcon && x.Type is NotificationIconType.Small && x.Asset != null)) issues.Add("Assign a monochrome Android small icon on this page; application-icon fallback is not supported.");
                 if (icons) foreach (var binding in data.DrawableResources.Where(x => x.Id is NotificationPlatform.SmallIcon or NotificationPlatform.LargeIcon && x.Asset != null)) {
-                    if (!binding.Asset.isReadable) issues.Add("Enable Read/Write on the Notifications icon texture: " + AssetDatabase.GetAssetPath(binding.Asset));
+                    if (!binding.Asset.isReadable) issues.Add("Enable Read/Write on the Notification icon texture: " + AssetDatabase.GetAssetPath(binding.Asset));
                     var minimum = binding.Type is NotificationIconType.Small ? 48 : 192;
-                    if (binding.Asset.width != binding.Asset.height || binding.Asset.width < minimum) issues.Add("Notifications " + binding.Type + " icon must be square and at least " + minimum + " × " + minimum + " pixels: " + AssetDatabase.GetAssetPath(binding.Asset));
+                    if (binding.Asset.width != binding.Asset.height || binding.Asset.width < minimum) issues.Add("Notification " + binding.Type + " icon must be square and at least " + minimum + " × " + minimum + " pixels: " + AssetDatabase.GetAssetPath(binding.Asset));
                 }
                 return issues.ToArray();
             } finally { UnityEngine.Object.DestroyImmediate(data); }
@@ -52,7 +52,7 @@ namespace RiseOn.Notifications.Editor {
             });
         }
         internal static void Bind(Texture2D value, bool large) {
-            Change("Change Notifications icon", () => {
+            Change("Change Notification icon", () => {
                 var id = large ? NotificationPlatform.LargeIcon : NotificationPlatform.SmallIcon;
                 NativeSettings.AndroidSettings.RemoveDrawableResource(id);
                 if (value != null) NativeSettings.AndroidSettings.AddDrawableResource(id, value, large ? NotificationIconType.Large : NotificationIconType.Small);

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Threading;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal static class AtomicReplaceRetry {
         internal const uint TransientReplaceError = 0x80070497u;
         internal static void Run(string temp, string target, Action<string,string> replace, int maxAttempts = 3, int delayMilliseconds = 25) {

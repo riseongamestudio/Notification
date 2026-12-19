@@ -7,7 +7,7 @@ using RiseOn.Bootstrap.Testing;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-namespace RiseOn.Notifications.Tests {
+namespace RiseOn.Notification.Tests {
     [PrebuildSetup("RiseOn.Bootstrap.Testing.BootTestSetup")]
     public class NotificationSdkTests {
         [UnityTest] public IEnumerator SdkBootStoresRemindersAndStickyWarmOpenAtZeroTimeScale() {

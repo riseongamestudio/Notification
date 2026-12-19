@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Unity.Notifications.Android;
 using UnityEngine;
 [assembly: UnityEngine.Scripting.AlwaysLinkAssembly]
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationAndroid : INotificationBackend {
         private readonly NotificationHost host;
         internal NotificationAndroid(NotificationHost host) { this.host = host; }
@@ -17,7 +17,7 @@ namespace RiseOn.Notifications {
         }
         public NotificationSource Source => NotificationSource.Device;
         public void Initialize(NotificationSettings settings) {
-            if (!AndroidNotificationCenter.Initialize()) throw new InvalidOperationException("Unity Android Notifications initialization failed.");
+            if (!AndroidNotificationCenter.Initialize()) throw new InvalidOperationException("Unity Android Notification initialization failed.");
             RegisterChannel(NotificationPlatform.Channel, settings.channelName, settings.channelDescription);
         }
         public NotificationPermissionResult ReadPermission() {

@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     public enum NotificationOutcome { Stored, Removed, Unchanged, Requested, Simulated, DisabledByPlayer, PermissionNotAllowed, ChannelBlocked, PastDue, CapacityExceeded, InvalidPlan, InvalidContent, NotReady, Failed }
     public enum NotificationPermission { Unknown, NotDetermined, Pending, Allowed, Denied, BlockedForApp, Provisional, Ephemeral }
     public enum NotificationSource { Device, Simulation }

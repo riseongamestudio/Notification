@@ -6,7 +6,7 @@ using UnityEditor.Build;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static class PushIosPostprocess {
         [PostProcessBuild(int.MaxValue - 1)]
         private static void CheckExport(BuildTarget target, string folder) {
@@ -25,10 +25,10 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 return;
             }
             if (root.values.TryGetValue("FirebaseAppDelegateProxyEnabled", out var proxy) && proxy is not PlistElementBoolean { value: true })
-                throw new BuildFailedException("Notifications Cloud needs Firebase App Delegate swizzling to map the APNs token.");
+                throw new BuildFailedException("Notification Cloud needs Firebase App Delegate swizzling to map the APNs token.");
             if (!root.values.TryGetValue("UIBackgroundModes", out var mode) || mode is not PlistElementArray modes ||
                 !modes.values.OfType<PlistElementString>().Any(value => value.value is "remote-notification"))
-                throw new BuildFailedException("Unity Mobile Notifications did not export the remote-notification capability.");
+                throw new BuildFailedException("Unity Mobile Notification did not export the remote-notification capability.");
 
             var project = new PBXProject();
             project.ReadFromFile(PBXProject.GetPBXProjectPath(folder));
@@ -48,7 +48,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
             var expected = settings.iosProductionSigning ? "production" : "development";
             if (!entitlements.root.values.TryGetValue("aps-environment", out var value) ||
                 value is not PlistElementString sign || sign.value != expected)
-                throw new BuildFailedException("The Xcode export aps-environment must match the APNs signing environment selected in Notifications Cloud.");
+                throw new BuildFailedException("The Xcode export aps-environment must match the APNs signing environment selected in Notification Cloud.");
             project.WriteToFile(PBXProject.GetPBXProjectPath(folder));
             info.WriteToFile(infoPath);
         }

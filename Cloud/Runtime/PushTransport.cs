@@ -9,7 +9,7 @@ using RiseOn.Firebase;
 using Firebase.Messaging;
 #endif
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     internal sealed class PushTransport : IDisposable {
         private readonly Action<PushMessage, bool> receive;
         private readonly SynchronizationContext unityThread;
@@ -48,7 +48,7 @@ namespace RiseOn.Notifications.Cloud {
             await FirebaseMessaging.RegisterAsync();
             await WaitFor(() => !string.IsNullOrEmpty(Registration), token, "FCM registration callback");
 #elif UNITY_IOS && !UNITY_EDITOR
-            await FirebaseInit.WaitUntilReadyAsync(token);
+            await FirebaseSdk.WaitUntilReadyAsync(token);
             if (NativeFirebaseReady() is not 1) throw new InvalidOperationException("Firebase native app is not ready.");
             EnsureDelegate("register-apns");
             RegisterApns();
@@ -196,7 +196,7 @@ namespace RiseOn.Notifications.Cloud {
 
         private static void EnsureDelegate(string phase) {
             if (NativeEnsureDelegate(phase) is not 1)
-                throw new InvalidOperationException("Unity Mobile Notifications callback owner is unavailable.");
+                throw new InvalidOperationException("Unity Mobile Notification callback owner is unavailable.");
         }
 
         private static async Task<int> RunNative(int operation, string topic, CancellationToken token, bool keepResult = false) {

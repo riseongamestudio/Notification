@@ -13,7 +13,7 @@ try {
         $log = Join-Path $root ("editor-$i.log")
         $env:NOTIFICATIONS_HASH_OUTPUT = $output
         $arguments = @('-batchmode', '-nographics', '-projectPath', $Project,
-            '-executeMethod', 'RiseOn.Notifications.Tests.NotificationBatch.WriteCanonicalHash', '-quit', '-logFile', $log)
+            '-executeMethod', 'RiseOn.Notification.Tests.NotificationBatch.WriteCanonicalHash', '-quit', '-logFile', $log)
         $process = Start-Process -FilePath $Unity -ArgumentList $arguments -PassThru -WindowStyle Hidden
         if (-not $process.WaitForExit($TimeoutSeconds * 1000)) { Stop-Process -Id $process.Id -Force; throw "Editor hash process $i exceeded the finite timeout." }
         if ($process.ExitCode -ne 0) { throw "Editor hash process $i failed with exit code $($process.ExitCode). See $log" }

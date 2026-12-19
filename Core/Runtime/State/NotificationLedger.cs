@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     [Serializable] internal sealed class NotificationLedger {
         public int version = 1;
         public int nextAndroid = -2;
@@ -16,7 +16,7 @@ namespace RiseOn.Notifications {
         public List<string> dispatched = new();
         internal NotificationLedger Copy() { return JsonUtility.FromJson<NotificationLedger>(JsonUtility.ToJson(this)); }
         internal void Validate() {
-            if (version is not 1 || nextAndroid >= -1 || desired == null || preferences == null || owned == null || opens == null || dispatched == null) throw new InvalidDataException("Invalid Notifications ledger structure/version.");
+            if (version is not 1 || nextAndroid >= -1 || desired == null || preferences == null || owned == null || opens == null || dispatched == null) throw new InvalidDataException("Invalid Notification ledger structure/version.");
             if (desired.Select(x => x.type).Distinct().Count() != desired.Count || owned.Select(x => x.id).Distinct().Count() != owned.Count || opens.Select(x => x.id).Distinct().Count() != opens.Count) throw new InvalidDataException("Duplicate ledger identities.");
             if (preferences.Select(x => x.type).Distinct().Count() != preferences.Count || dispatched.Distinct().Count() != dispatched.Count || owned.Select(x => x.native).Distinct().Count() != owned.Count || owned.Any(x => string.IsNullOrWhiteSpace(x.native))) throw new InvalidDataException("Duplicate or missing ledger preference/native identities.");
             foreach (var entry in desired) { DateTimeOffset.FromUnixTimeMilliseconds(entry.at); if (entry.expiry is not 0) DateTimeOffset.FromUnixTimeMilliseconds(entry.expiry); if (entry.hasOverride) { if (entry.content == null) throw new InvalidDataException("Desired content override is missing."); entry.content.Validate(); } }
@@ -36,9 +36,9 @@ namespace RiseOn.Notifications {
         public NotificationLedger Load() {
             if (!File.Exists(path)) return new();
             var json = File.ReadAllText(path);
-            if (JsonUtility.FromJson<NotificationLedgerHeader>(json)?.version is not 1) throw new InvalidDataException("Notifications ledger has a missing or unsupported version: " + path);
+            if (JsonUtility.FromJson<NotificationLedgerHeader>(json)?.version is not 1) throw new InvalidDataException("Notification ledger has a missing or unsupported version: " + path);
             var value = JsonUtility.FromJson<NotificationLedger>(json);
-            if (value == null) throw new InvalidDataException("Notifications ledger is empty: " + path);
+            if (value == null) throw new InvalidDataException("Notification ledger is empty: " + path);
             value.Validate(); return value;
         }
         public void Save(NotificationLedger value) {

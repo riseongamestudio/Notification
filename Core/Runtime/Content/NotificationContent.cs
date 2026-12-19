@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using RiseOn.Core;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     [Serializable, Sirenix.OdinInspector.InlineProperty, Sirenix.OdinInspector.HideReferenceObjectPicker]
     public sealed class NotificationContent {
         [SerializeField] private string title, body, locale;

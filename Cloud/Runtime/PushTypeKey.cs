@@ -1,7 +1,7 @@
 ﻿using System;
 
-namespace RiseOn.Notifications.Cloud {
-    /// <summary>A notification type ID declared in Notifications Cloud settings.</summary>
+namespace RiseOn.Notification.Cloud {
+    /// <summary>A notification type ID declared in Notification Cloud settings.</summary>
     public readonly struct PushTypeKey : IEquatable<PushTypeKey> {
         public string Id { get; }
 

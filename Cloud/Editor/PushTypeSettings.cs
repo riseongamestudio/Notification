@@ -3,9 +3,9 @@ using Sirenix.OdinInspector;
 using UnityEditor;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal static partial class PushSettingsProvider {
-        private const string TypesSection = "RiseOn.Notifications.Cloud.Types";
+        private const string TypesSection = "RiseOn.Notification.Cloud.Types";
 
         private static void SetTypeFolds(bool open) {
             SessionState.SetBool(TypesSection, open);

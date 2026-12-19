@@ -1,2 +1,2 @@
 ﻿using System.Runtime.CompilerServices;
-[assembly: InternalsVisibleTo("RiseOn.Notifications.Cloud.Tests")]
+[assembly: InternalsVisibleTo("RiseOn.Notification.Cloud.Tests")]

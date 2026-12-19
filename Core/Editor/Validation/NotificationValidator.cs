@@ -9,44 +9,44 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Compilation;
 using UnityEngine;
-namespace RiseOn.Notifications.Editor {
+namespace RiseOn.Notification.Editor {
     internal sealed class NotificationValidator : IPreprocessBuildWithReport {
         public int callbackOrder => -100;
         public void OnPreprocessBuild(BuildReport report) {
             if (report.summary.platform is not (BuildTarget.Android or BuildTarget.iOS)) return;
-            if (EditorUserBuildSettings.activeBuildTarget != report.summary.platform) throw new BuildFailedException("Switch the Editor active build target to " + report.summary.platform + " before building Notifications. Unity Mobile Notifications compiles its native export processor only for the active platform; batchmode must use -buildTarget " + report.summary.platform + ".");
+            if (EditorUserBuildSettings.activeBuildTarget != report.summary.platform) throw new BuildFailedException("Switch the Editor active build target to " + report.summary.platform + " before building Notification. Unity Mobile Notification compiles its native export processor only for the active platform; batchmode must use -buildTarget " + report.summary.platform + ".");
             Validate(true);
         }
         internal static void Validate(bool native) {
             var settings = NotificationProjectSettings.Find(); var issues = Issues(settings, native);
             if (issues.Length > 0) throw new BuildFailedException(string.Join("\n", issues));
-            if (!NotificationCompiler.IsApplied(settings)) throw new BuildFailedException("Notifications authoring/generated catalog is stale. Open Project Settings > RiseOn > Notifications and Apply.");
+            if (!NotificationCompiler.IsApplied(settings)) throw new BuildFailedException("Notification authoring/generated catalog is stale. Open Project Settings > RiseOn > Notification and Apply.");
             var type = NotificationCompiler.OutputType(settings);
             var hash = (string)type.GetField("CatalogHash", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetRawConstantValue();
-            if (hash != NotificationCompiler.Hash(settings)) throw new BuildFailedException("Notifications generated type is not compiled. Wait for compilation after Apply.");
+            if (hash != NotificationCompiler.Hash(settings)) throw new BuildFailedException("Notification generated type is not compiled. Wait for compilation after Apply.");
         }
         internal static string[] Issues(NotificationProjectSettings settings, bool native) {
             var issues = new List<string>();
-            if (settings == null || settings.data == null) return new[] { "Create Notifications settings in this page." };
+            if (settings == null || settings.data == null) return new[] { "Create Notification settings in this page." };
             if (!Identifier(settings.outputNamespace, true)) issues.Add("Output namespace must be a valid C# namespace.");
             var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Player);
             var output = assemblies.SingleOrDefault(x => x.name == settings.outputAssembly);
             var asmdef = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly);
-            if (settings.outputAssembly.StartsWith("RiseOn.", StringComparison.Ordinal) || output == null) issues.Add("Choose an existing game Player assembly for generated Notifications.");
+            if (settings.outputAssembly.StartsWith("RiseOn.", StringComparison.Ordinal) || output == null) issues.Add("Choose an existing game Player assembly for generated Notification.");
             else {
                 if (settings.outputAssembly is not "Assembly-CSharp" && (string.IsNullOrEmpty(asmdef) || !asmdef.Replace('\\', '/').StartsWith("Assets/", StringComparison.Ordinal))) issues.Add("Choose a game assembly defined under Assets: " + asmdef);
                 // Unity resolves both name and GUID asmdef references in this graph.
-                if (!output.assemblyReferences.Any(x => x.name is "RiseOn.Notifications")) issues.Add("Generated output assembly " + settings.outputAssembly + " (" + (string.IsNullOrEmpty(asmdef) ? "predefined assembly" : asmdef) + ") must directly reference RiseOn.Notifications. Add that reference in the assembly definition Inspector before Apply.");
+                if (!output.assemblyReferences.Any(x => x.name is "RiseOn.Notification")) issues.Add("Generated output assembly " + settings.outputAssembly + " (" + (string.IsNullOrEmpty(asmdef) ? "predefined assembly" : asmdef) + ") must directly reference RiseOn.Notification. Add that reference in the assembly definition Inspector before Apply.");
             }
-            var catalogs = AssetFindUtils.Paths("t:NotificationSettings").Where(x => x.Replace('\\', '/').Contains("/Resources/") && System.IO.Path.GetFileNameWithoutExtension(x) is NotificationSettings.ResourceName).ToArray();
-            if (catalogs.Length > 1) issues.Add("Keep one runtime Notifications catalog: " + string.Join(", ", catalogs));
-            if (!File.Exists(NotificationCompiler.Input) && AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == settings.outputAssembly)?.GetType(settings.outputNamespace + ".Notifications") != null) issues.Add("The selected output type already exists. Choose a different game namespace before Apply.");
+            var catalogs = AssetFindUtility.Paths("t:NotificationSettings").Where(x => x.Replace('\\', '/').Contains("/Resources/") && System.IO.Path.GetFileNameWithoutExtension(x) is NotificationSettings.ResourceName).ToArray();
+            if (catalogs.Length > 1) issues.Add("Keep one runtime Notification catalog: " + string.Join(", ", catalogs));
+            if (!File.Exists(NotificationCompiler.Input) && AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(x => x.GetName().Name == settings.outputAssembly)?.GetType(settings.outputNamespace + ".Notification") != null) issues.Add("The selected output type already exists. Choose a different game namespace before Apply.");
             var definitions = settings.data.definitions;
-            if (definitions.Any(x => x == null)) issues.Add("Notifications contains a missing definition asset.");
+            if (definitions.Any(x => x == null)) issues.Add("Notification contains a missing definition asset.");
             if (definitions.Where(x => x != null).Select(x => x.key).Distinct().Count() != definitions.Count) issues.Add("Notification keys must be unique.");
             if (definitions.Where(x => x != null).Select(x => x.guid).Distinct().Count() != definitions.Count) issues.Add("Notification GUIDs must be unique.");
             foreach (var definition in definitions.Where(x => x != null)) {
-                if (!Identifier(definition.key, false) || definition.key is "Notifications" or "CatalogHash") issues.Add("Invalid notification key: " + definition.key);
+                if (!Identifier(definition.key, false) || definition.key is "Notification" or "CatalogHash") issues.Add("Invalid notification key: " + definition.key);
                 if (!Guid.TryParseExact(definition.guid, "N", out _) || AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(definition)) != definition.guid) issues.Add("Definition identity does not match its .meta GUID: " + AssetDatabase.GetAssetPath(definition));
                 if (definition.content == null) issues.Add(definition.key + ": content source is missing.");
                 if (definition.content is NotificationContentLiteral literal) {

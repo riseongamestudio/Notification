@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Breaking rename for `com.riseon.notification@5.0.0`: use `com.riseon.notification`, `RiseOn.Notification`, and the package-segment Sdk name (`NotificationSdk` when the pack exposes Boot). Replace XxxUtils with XxxUtility; update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
+
 ## [4.0.0] - 2026-12-18
 
 ### Changed

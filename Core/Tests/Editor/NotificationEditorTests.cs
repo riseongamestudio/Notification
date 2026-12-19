@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using RiseOn.Notifications.Editor;
+using RiseOn.Notification.Editor;
 using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
-namespace RiseOn.Notifications.Tests {
+namespace RiseOn.Notification.Tests {
     public class NotificationEditorTests {
         [Test]
         public void ForegroundPushQueuedBeforeCloudSubscriptionIsDeliveredAfterSubscription() {
@@ -145,11 +145,11 @@ namespace RiseOn.Notifications.Tests {
             const string folder = "Assets/NotificationsAssemblyProbe";
             var settings = NotificationProjectSettings.Find(); var previous = settings.outputAssembly;
             Directory.CreateDirectory(folder);
-            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notifications\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4_1\"]}");
+            File.WriteAllText(folder + "/Game.NotificationsProbe.asmdef", "{\"name\":\"Game.NotificationsProbe\",\"references\":[\"RiseOn.Notification\"],\"defineConstraints\":[\"ODIN_INSPECTOR_4_1\"]}");
             AssetDatabase.ImportAsset(folder + "/Game.NotificationsProbe.asmdef");
             try {
                 settings.outputAssembly = "Game.NotificationsProbe";
-                Assert.That(NotificationCompiler.OutputPath(settings), Is.EqualTo("Assets/RiseOn/Notifications/Generated/Notifications.g.cs"));
+                Assert.That(NotificationCompiler.OutputPath(settings), Is.EqualTo("Assets/RiseOn/Notification/Generated/Notification.g.cs"));
             } finally { settings.outputAssembly = previous; AssetDatabase.DeleteAsset(folder); }
         }
         [Test] public void ApplyUpdatesBusinessCatalogWithoutOwningBootScheduling() {
@@ -214,7 +214,7 @@ namespace RiseOn.Notifications.Tests {
         [Test] public void RenamePreviewUsesCompiledSymbolAndRejectsStaleCallers() {
             var settings = NotificationProjectSettings.Find(); var key = settings.data.definitions[0].key; var type = NotificationCompiler.OutputType(settings);
             var path = "Assets/NotificationsRenameProbe.cs"; var original = "using Alias = global::" + type.FullName + "; using static global::" + type.FullName + "; class NotificationsRenameProbe { object A = Alias." + key + "; object B = " + key + "; string C = nameof(Alias." + key + "); string Literal = \"" + key + "\"; }";
-            original += "\r\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\r\nclass DocumentedProbe {}\r\nnamespace Other { class Notifications { public static object " + key + "; } }\r\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
+            original += "\r\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\r\nclass DocumentedProbe {}\r\nnamespace Other { class Notification { public static object " + key + "; } }\r\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
             File.WriteAllText(path, original); AssetDatabase.ImportAsset(path);
             var originals = new System.Collections.Generic.Dictionary<string, byte[]>();
             try {
@@ -263,7 +263,7 @@ namespace RiseOn.Notifications.Tests {
             var folder = "Assets/NotificationsAssemblyProbe"; var assembly = "NotificationsAssemblyProbe";
             var input = File.ReadAllBytes(NotificationCompiler.Input); var catalog = File.ReadAllBytes(NotificationCompiler.Catalog); var snapshot = File.ReadAllBytes(NotificationCompiler.Snapshot); var output = File.ReadAllBytes(NotificationCompiler.OutputPath(settings));
             Directory.CreateDirectory(folder);
-            var reference = guid ? "GUID:" + AssetDatabase.AssetPathToGUID(UnityEditor.Compilation.CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName("RiseOn.Notifications")) : "RiseOn.Notifications";
+            var reference = guid ? "GUID:" + AssetDatabase.AssetPathToGUID(UnityEditor.Compilation.CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName("RiseOn.Notification")) : "RiseOn.Notification";
             File.WriteAllText(folder + "/Probe.asmdef", "{\"name\":\"" + assembly + "\",\"references\":[" + (referenced ? "\"" + reference + "\"" : "") + "]}");
             File.WriteAllText(folder + "/Marker.cs", "internal class NotificationsAssemblyProbeMarker {} "); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             try {
@@ -272,7 +272,7 @@ namespace RiseOn.Notifications.Tests {
                 var issues = NotificationValidator.Issues(settings, false);
                 if (referenced) Assert.That(issues, Is.Empty);
                 else {
-                    Assert.That(issues.Any(x => x.Contains("must directly reference RiseOn.Notifications") && x.Contains(folder + "/Probe.asmdef")), Is.True);
+                    Assert.That(issues.Any(x => x.Contains("must directly reference RiseOn.Notification") && x.Contains(folder + "/Probe.asmdef")), Is.True);
                     Assert.Throws<InvalidOperationException>(() => NotificationCompiler.Apply(settings));
                     Assert.That(File.ReadAllBytes(NotificationCompiler.OutputPath(settings)), Is.EqualTo(output));
                     Assert.That(File.ReadAllBytes(NotificationCompiler.Input), Is.EqualTo(input)); Assert.That(File.ReadAllBytes(NotificationCompiler.Catalog), Is.EqualTo(catalog)); Assert.That(File.ReadAllBytes(NotificationCompiler.Snapshot), Is.EqualTo(snapshot));

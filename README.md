@@ -1,9 +1,9 @@
-# RiseOn Notifications
+# RiseOn Notification
 
 | Package | Directory | Purpose |
 |---|---|---|
-| `com.riseon.notifications` | [Core](Core/README.md) | Local reminders and notification permission |
-| `com.riseon.notifications.cloud` | [Cloud](Cloud/README.md) | Firebase Cloud Messaging push |
+| `com.riseon.notification` | [Core](Core/README.md) | Local reminders and notification permission |
+| `com.riseon.notification.cloud` | [Cloud](Cloud/README.md) | Firebase Cloud Messaging push |
 
 ## iOS platform verification
 

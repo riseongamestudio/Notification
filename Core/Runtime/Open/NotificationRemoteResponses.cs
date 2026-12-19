@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     public sealed class RemoteNotificationResponse {
         public string Id { get; }
         public string Title { get; }

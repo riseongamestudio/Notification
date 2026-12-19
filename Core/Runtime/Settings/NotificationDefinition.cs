@@ -1,7 +1,7 @@
 ﻿using System;
 using Sirenix.OdinInspector;
 using UnityEngine;
-namespace RiseOn.Notifications {
+namespace RiseOn.Notification {
     internal sealed class NotificationDefinition : ScriptableObject {
         [SerializeField] internal string key = "NewReminder";
         [SerializeField] internal string displayName = "New reminder";

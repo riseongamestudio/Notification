@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace RiseOn.Notifications.Cloud.Editor {
+namespace RiseOn.Notification.Cloud.Editor {
     internal enum PushTarget { All, Language, Version, Platform, Condition, Token, Fid, TypeTopic }
 
     internal sealed class PushDraft {
@@ -33,7 +33,7 @@ namespace RiseOn.Notifications.Cloud.Editor {
                 throw new ArgumentException("Use a valid analytics label of up to 50 characters.");
             if (ttl is < 0 or > 2419200) throw new ArgumentException("Use TTL between 0 and 2,419,200 seconds.");
 
-            if (!settings.enabledForGame) throw new InvalidOperationException("Enable and apply Notifications Cloud settings first.");
+            if (!settings.enabledForGame) throw new InvalidOperationException("Enable and apply Notification Cloud settings first.");
             var type = settings.FindType(typeId) ?? throw new ArgumentException("Select a declared message type.");
             var destination = Destination(settings, type);
             exactTarget = destination.value;

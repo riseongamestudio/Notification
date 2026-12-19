@@ -3,7 +3,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 
-namespace RiseOn.Notifications.Cloud.Tests {
+namespace RiseOn.Notification.Cloud.Tests {
     public sealed class PushFirebaseProjectTests {
         [TestCase("android", "review-project")]
         [TestCase("ios", "review-project")]

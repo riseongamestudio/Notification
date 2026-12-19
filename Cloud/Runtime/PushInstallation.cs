@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-namespace RiseOn.Notifications.Cloud {
+namespace RiseOn.Notification.Cloud {
     internal sealed class PushInstallation {
         [Serializable]
         internal sealed class Decision {
@@ -56,7 +56,7 @@ namespace RiseOn.Notifications.Cloud {
 #elif UNITY_IOS && !UNITY_EDITOR
             directory = PushTransport.InstallationDirectory();
 #endif
-            return Path.Combine(directory, "RiseOnPush." + name + ".json");
+            return Path.Combine(directory, "RiseOnNotificationCloud." + name + ".json");
         }
 
         internal void Update(Action<State> edit) {
