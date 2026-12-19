@@ -13,23 +13,25 @@ This package adds Firebase Cloud Messaging integration, push authoring, topic ma
 - `com.riseon.bootstrap` 6.0.2.
 - `com.riseon.debug` 5.0.7.
 - `com.unity.mobile.notifications` 2.5.0.
+- `com.unity.modules.uielements` 1.0.0.
+- `com.unity.nuget.newtonsoft-json` 3.2.1.
 - Odin Inspector 4.1 for editor authoring.
 
 ## Installation
 
-Add `com.riseon.notification.cloud` 3.0.0 to the project manifest through the RiseOn registry. The package depends on the Core package and the Firebase packages listed above.
+Add `com.riseon.notification.cloud` 3.0.0 to the project manifest through the RiseOn registry.
 
+<!-- riseon:self-install -->
 ```json
-{
-  "dependencies": {
-    "com.riseon.notification.cloud": "3.0.0"
-  }
-}
-```\r\n\r\n<!-- riseon:self-install -->\r\n```json\r\n{"dependencies":{"com.riseon.notification.cloud":"3.0.0"}}\r\n```\r\n<!-- /riseon:self-install -->
+{"dependencies":{"com.riseon.notification.cloud":"3.0.0"}}
+```
+<!-- /riseon:self-install -->
+
+For a Git checkout, use `https://github.com/riseongamestudio/Notification.git?path=/Cloud`. For local development, use `file:Cloud` with the package folder as the path.
 
 ## Overview
 
-Cloud owns FCM registration, push-topic synchronization, payload authoring, and the runtime delivery session. The game owns its onboarding choices, foreground presentation, and navigation.
+Cloud owns FCM registration, push-topic synchronization, payload authoring, and runtime delivery. The game owns onboarding choices, foreground presentation, and navigation.
 
 ## Quick start
 
@@ -57,5 +59,3 @@ See `CHANGELOG.md` for the release history.
 ## License
 
 See `LICENSE.md`.
-git+ssh://git@github.com/riseongamestudio/Notification.git?path=/Cloud and ile:Cloud are supported for local development.
-

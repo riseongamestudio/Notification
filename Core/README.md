@@ -9,6 +9,7 @@ This package provides persistent local notification reminders and notification p
 - Unity 6000.7.0f1 or newer.
 - Odin Inspector 4.1 for editor authoring.
 - `com.unity.mobile.notifications` 2.5.0.
+- `com.unity.modules.uielements` 1.0.0.
 - `com.riseon.bootstrap` 6.0.2.
 - `com.riseon.debug` 5.0.7.
 - `com.riseon.proposition` 4.0.4.
@@ -18,13 +19,13 @@ This package provides persistent local notification reminders and notification p
 
 Add `com.riseon.notification` 5.0.0 to the project manifest through the RiseOn registry.
 
+<!-- riseon:self-install -->
 ```json
-{
-  "dependencies": {
-    "com.riseon.notification": "5.0.0"
-  }
-}
-```\r\n\r\n<!-- riseon:self-install -->\r\n```json\r\n{"dependencies":{"com.riseon.notification":"5.0.0"}}\r\n```\r\n<!-- /riseon:self-install -->
+{"dependencies":{"com.riseon.notification":"5.0.0"}}
+```
+<!-- /riseon:self-install -->
+
+For a Git checkout, use `https://github.com/riseongamestudio/Notification.git?path=/Core`. For local development, use `file:Core` with the package folder as the path.
 
 ## Overview
 
@@ -56,5 +57,3 @@ See `CHANGELOG.md` for the release history.
 ## License
 
 See `LICENSE.md`.
-git+ssh://git@github.com/riseongamestudio/Notification.git?path=/Core and ile:Core are supported for local development.
-
