@@ -17,11 +17,11 @@ This package provides persistent local notification reminders and notification p
 
 ## Installation
 
-Add `com.riseon.notification` 5.0.4 to the project manifest through the RiseOn registry.
+Add `com.riseon.notification` 5.0.6 to the project manifest through the RiseOn registry.
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notification":"5.0.4"}}
+{"dependencies":{"com.riseon.notification":"5.0.6"}}
 ```
 <!-- /riseon:self-install -->
 
