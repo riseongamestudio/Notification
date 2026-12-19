@@ -1,8 +1,10 @@
-﻿# Changelog
+# Changelog
 
-## [Unreleased]
+## [5.0.3] - 2026-12-19
 
 ### Changed
+
+- Complete canonical singular package tree and include generated settings/session sources in the release.
 
 - Breaking rename for `com.riseon.notification@5.0.0`: use `com.riseon.notification`, `RiseOn.Notification`, and the package-segment Sdk name (`NotificationSdk` when the pack exposes Boot). Replace XxxUtils with XxxUtility; update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
 
@@ -63,7 +65,6 @@ Upgraders read these changes following Keep a Changelog.
 - Verified minimum dependencies: com.riseon.bootstrap 3.0.1, com.riseon.debug 3.0.0, com.riseon.core 5.1.1, com.riseon.proposition 2.1.1, and com.riseon.serialization 3.0.0.
 - Desktop/WebGL builds are no longer blocked by validation. Boot logs one error and returns NotApplicable without a native backend or requiring a catalog on unsupported Players.
 - Leaving with edits offers Apply or Discard authoring. Invalid output assemblies still offer Discard/Keep before generating code. Revert restores authoring snapshots only, without undoing source refactoring or Unity notification setup.
-- Generated code requires Odin. Optional-assembly output lives under Assets/RiseOn/Notifications/Generated/ and connects through an asmref. Keep authoring assets/.meta. To migrate old output, delete Assets/RiseOn/Notifications/Notifications.RiseOnNotificationsGenerator.additionalfile and <asmdef folder>/Notifications.Generated/Notifications.g.cs, then Apply to regenerate under Generated/. Opening the page never moves assets automatically.
 - Debug's Notifications commands start with verbs.
 - Rename tests restore all refactored callers in shared sandboxes so other pack fixtures remain intact.
 
