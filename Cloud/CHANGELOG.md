@@ -1,11 +1,10 @@
 # Change log
 
-## [Unreleased]
+## [3.0.0] - 2026-12-19
 
 ### Changed
 
 - Breaking rename for `com.riseon.notification.cloud@3.0.0`: use `com.riseon.notification.cloud`, `RiseOn.Notification.Cloud`, and the package-segment Sdk name (`NotificationCloudSdk` when the pack exposes Boot). Replace XxxUtils with XxxUtility; update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
-
 
 ## [1.0.1] - 2026-12-12
 
