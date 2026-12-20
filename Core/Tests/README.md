@@ -1,8 +1,10 @@
 ﻿# Notification tests
 
-Testers use an isolated project/package copy and Unity 6000.7.19f1 in batchmode with a finite timeout, never the source package or a game project. Install licensed Odin and define ODIN_INSPECTOR_4_1 for Editor/Android/iOS. Add Notification and Bootstrap to testables for BootHarness/PrebuildSetup. The optional Odin Mathematics module requires com.unity.mathematics. Without Odin, only the independent Requirements assemblies may report the Odin requirement.
+Testers use an isolated project/package copy and Unity 6000.7.0f1 in batchmode with a finite timeout, never the source package or a game project. Install licensed Odin and define ODIN_INSPECTOR_4_1 for Editor/Android/iOS. Add Notification and Bootstrap to testables for BootHarness/PrebuildSetup. The optional Odin Mathematics module requires com.unity.mathematics. Without Odin, only the independent Requirements assemblies may report the Odin requirement.
 
 Create a game-assembly marker script, call RiseOn.Notification.Tests.NotificationBatch.Prepare, and wait for compilation. The fixture creates catalog/content and local setup. Configure Debug settings as documented by Debug before Play. Run EditMode with `-runTests -testPlatform EditMode -assemblyNames RiseOn.Notification.Tests` and PlayMode with `-testFilter RiseOn.Notification.Tests`. Give each run its own -testResults and do not pass -quit to the test runner. CompileTargets, BuildAndroid, and ExportIOS on NotificationBatch are explicit fixture commands.
+
+`NotificationEditorTests` runs without parallelism and snapshots both persisted files and pending serialized authoring edits before each test. TearDown restores them without Apply, even if an assertion fails or Revert has replaced managed-reference instances. `FailedAuthoringTestRestoresPendingDraftAndAppliedFiles` covers failure after Apply and after Revert; run it together with the target-condition and rename-preview cases when checking a consumer migration. Preparation still changes fixture settings, and tests create/import probe scripts and request compilation: always use the isolated fixture, never a game project.
 
 | Group | Automated evidence |
 |---|---|
