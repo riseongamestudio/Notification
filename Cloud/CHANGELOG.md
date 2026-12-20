@@ -2,12 +2,12 @@
 
 ## [Unreleased]
 
+## [3.0.10] - 2026-12-20
+
 ### Fixed
 
 - Reconcile default-branch sources with the served canonical package, preserve settings/session and UI resources, and retain Unity 6.7-safe validation.
 - Add Core 8.0.21 typed headless actions for Cloud settings validation/key regeneration and Android/iOS push setup preview/apply. Actions bind revision and owned output hashes, preserve no-op behavior, and never contact Firebase, inspect credentials, send a push, or access a device.
-
-## [3.0.10] - 2026-12-20
 
 ### Added
 
