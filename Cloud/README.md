@@ -44,6 +44,18 @@ Cloud owns FCM registration, push-topic synchronization, payload authoring, and 
 
 Use `NotificationCloudSdk.SetEnabled` for per-type switches and `NotificationCloudSdk.RequestConsent` for content that requires explicit consent. Keep generated files under source control and regenerate them through the editor settings page.
 
+## Headless authoring
+
+Core 8.0.21 exposes the same project-owned Cloud setup through typed actions. They are offline and never contact Firebase, inspect credentials, send a push, or access a device:
+
+- `notification.cloud.settings.create` with `{}` creates the settings asset and metadata if absent.
+- `notification.cloud.settings.validate` with `{}` validates the saved settings without writing.
+- `notification.cloud.settings.preview` and `notification.cloud.settings.apply` with `{}` inspect or regenerate the owned `PushTypes.cs` from the saved settings.
+- `notification.cloud.push.preview` with `{"target":"Android"}` or `{"target":"iOS"}` returns the owned platform setup changes without writing.
+- `notification.cloud.push.apply` accepts the same target input and rechecks the revision, ownership and exact planned changes before applying. A second identical apply reports `noOp`.
+
+Apply plans include before/after hashes where Unity can predict serialization, and always read back the files after execution. Stale revisions, changed inputs, foreign output paths, and invalid settings fail closed; iOS Unity serialization is reported with an empty predicted after-hash and verified by post-apply readback.
+
 ## Components
 
 - Cloud settings and push catalog authoring.

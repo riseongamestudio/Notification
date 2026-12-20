@@ -208,7 +208,7 @@ namespace RiseOn.Notification.Cloud.Editor {
             static XElement Metadata(string name, string type, string value) { return new("meta-data", new XAttribute(android + "name", name), new XAttribute(android + type, value)); }
         }
 
-        private static string Colors(PushSettings settings) {
+        internal static string Colors(PushSettings settings) {
             var color = settings.accentColor;
             return string.Format(CultureInfo.InvariantCulture, "<resources><color name=\"{0}\">#{1:X2}{2:X2}{3:X2}{4:X2}</color></resources>\n",
                 ColorName, color.a, color.r, color.g, color.b);
