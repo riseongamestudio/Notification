@@ -13,11 +13,14 @@ namespace RiseOn.Notification.Editor {
         internal const string ApplyCatalog = "notification.catalog.apply";
 
         readonly INotificationSetupBackend backend;
-        public ActionDescriptor Descriptor { get; }
+        public ActionDescriptor Descriptor {
+            get;
+        }
 
         internal NotificationSetupAction(string id) : this(id, new NotificationSetupBackend()) { }
         internal NotificationSetupAction(string id, INotificationSetupBackend backend) {
-            if (id is not (Create or Validate or PreviewCatalog or ApplyCatalog)) throw new ArgumentException("Unknown Notification setup action.", nameof(id));
+            if (id is not (Create or Validate or PreviewCatalog or ApplyCatalog))
+                throw new ArgumentException("Unknown Notification setup action.", nameof(id));
             this.backend = backend ?? throw new ArgumentNullException(nameof(backend));
             Descriptor = new ActionDescriptor {
                 id = id,
@@ -35,30 +38,42 @@ namespace RiseOn.Notification.Editor {
             var revision = backend.Revision;
             var state = backend.State;
             var changes = backend.Preview(Descriptor.id);
-            if (revision != backend.Revision || state != backend.State) throw new InvalidOperationException("Notification authoring changed during preview. Preview again.");
+            if (revision != backend.Revision || state != backend.State)
+                throw new InvalidOperationException("Notification authoring changed during preview. Preview again.");
             return new ActionPlan {
-                actionId = Descriptor.id, inputJson = inputJson ?? "{}", revision = revision, preparationJson = state,
-                changes = changes, requiresRecompile = Descriptor.requiresRecompile && RequiresRecompile(changes),
+                actionId = Descriptor.id,
+                inputJson = inputJson ?? "{}",
+                revision = revision,
+                preparationJson = state,
+                changes = changes,
+                requiresRecompile = Descriptor.requiresRecompile && RequiresRecompile(changes),
                 warnings = changes.Any(change => change.operation != "delete" && string.IsNullOrEmpty(change.afterHash)) ? new[] { "Unity serializes Notification assets and metadata on execution; paths with no predicted after-hash are included for review." } : Array.Empty<string>()
             };
         }
 
         public ActionResult Apply(ActionPlan plan, string expectedRevision) {
-            if (plan == null || string.IsNullOrEmpty(expectedRevision) || plan.revision != expectedRevision || expectedRevision != backend.Revision) return Error("stalePlan", "Notification project revision changed. Preview again.");
-            if (plan.actionId != Descriptor.id) return Error("invalidInput", "The plan belongs to another action.");
-            try { ActionInput.Parse<EmptyActionInput>(plan.inputJson); } catch (ArgumentException) { return Error("invalidInput", "Notification setup requires an empty JSON object."); }
+            if (plan == null || string.IsNullOrEmpty(expectedRevision) || plan.revision != expectedRevision || expectedRevision != backend.Revision)
+                return Error("stalePlan", "Notification project revision changed. Preview again.");
+            if (plan.actionId != Descriptor.id)
+                return Error("invalidInput", "The plan belongs to another action.");
             try {
-                if (string.IsNullOrEmpty(plan.preparationJson) || plan.preparationJson != backend.State) return Error("stalePlan", "Notification authoring or generated outputs changed. Preview again.");
-                if (Descriptor.id is Create or ApplyCatalog && backend.Playing) return Error("unsupportedMode", "Change Notification authoring outside Play mode.");
+                ActionInput.Parse<EmptyActionInput>(plan.inputJson);
+            } catch (ArgumentException) { return Error("invalidInput", "Notification setup requires an empty JSON object."); }
+            try {
+                if (string.IsNullOrEmpty(plan.preparationJson) || plan.preparationJson != backend.State)
+                    return Error("stalePlan", "Notification authoring or generated outputs changed. Preview again.");
+                if (Descriptor.id is Create or ApplyCatalog && backend.Playing)
+                    return Error("unsupportedMode", "Change Notification authoring outside Play mode.");
                 var changes = backend.Preview(Descriptor.id);
-                if (expectedRevision != backend.Revision || plan.preparationJson != backend.State || !SameChanges(plan.changes, changes)) return Error("stalePlan", "Notification outputs changed after preview. Preview again.");
-                if (Descriptor.id is Validate or PreviewCatalog) return new ActionResult { status = "previewed", changes = changes };
-                if (changes.Count == 0) return new ActionResult { status = "noOp" };
+                if (expectedRevision != backend.Revision || plan.preparationJson != backend.State || !SameChanges(plan.changes, changes))
+                    return Error("stalePlan", "Notification outputs changed after preview. Preview again.");
+                if (Descriptor.id is Validate or PreviewCatalog)
+                    return new ActionResult { status = Descriptor.id == Validate ? "validated" : "previewed", changes = changes };
+                if (changes.Count == 0)
+                    return new ActionResult { status = "noOp" };
                 backend.Apply(Descriptor.id);
                 return new ActionResult { status = "applied", changed = true, changes = backend.Readback(changes), requiresRecompile = RequiresRecompile(changes) };
-            } catch (InvalidOperationException) { return Error("needsInput", "Notification setup needs valid authored settings. Review validation and preview again; renames/removals use the production refactor workflow."); }
-            catch (IOException) { return Error("writeFailed", "Notification setup could not write its project files. Check file access and preview again."); }
-            catch (UnauthorizedAccessException) { return Error("writeFailed", "Notification setup files are not writable. Check file access and preview again."); }
+            } catch (InvalidOperationException) { return Error("needsInput", "Notification setup needs valid authored settings. Review validation and preview again; renames/removals use the production refactor workflow."); } catch (IOException) { return Error("writeFailed", "Notification setup could not write its project files. Check file access and preview again."); } catch (UnauthorizedAccessException) { return Error("writeFailed", "Notification setup files are not writable. Check file access and preview again."); }
         }
 
         static bool RequiresRecompile(List<FileChange> changes) => changes.Any(change => string.Equals(change.path, NotificationCompiler.Catalog, StringComparison.OrdinalIgnoreCase) || string.Equals(change.path, NotificationCompiler.Input, StringComparison.OrdinalIgnoreCase) || change.path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || change.path.EndsWith(".asmref", StringComparison.OrdinalIgnoreCase));
@@ -67,9 +82,15 @@ namespace RiseOn.Notification.Editor {
     }
 
     internal interface INotificationSetupBackend {
-        string Revision { get; }
-        string State { get; }
-        bool Playing { get; }
+        string Revision {
+            get;
+        }
+        string State {
+            get;
+        }
+        bool Playing {
+            get;
+        }
         List<FileChange> Preview(string id);
         void Apply(string id);
         List<FileChange> Readback(List<FileChange> changes);
