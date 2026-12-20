@@ -9,6 +9,7 @@
     "name": "RiseOn"
   },
   "dependencies": {
+    "com.riseon.core": "8.0.21",
     "com.riseon.bootstrap": "6.0.2",
     "com.riseon.debug": "5.0.7",
     "com.riseon.proposition": "4.0.4",

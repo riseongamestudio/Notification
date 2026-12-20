@@ -38,8 +38,8 @@ namespace RiseOn.Notification.Editor {
             if (revision != backend.Revision || state != backend.State) throw new InvalidOperationException("Notification authoring changed during preview. Preview again.");
             return new ActionPlan {
                 actionId = Descriptor.id, inputJson = inputJson ?? "{}", revision = revision, preparationJson = state,
-                changes = changes, requiresRecompile = Descriptor.requiresRecompile && changes.Any(change => string.Equals(change.path, NotificationCompiler.Input, StringComparison.OrdinalIgnoreCase)),
-                warnings = changes.Any(change => string.IsNullOrEmpty(change.afterHash)) ? new[] { "Unity serializes Notification assets and metadata on execution; paths with no predicted after-hash are included for review." } : Array.Empty<string>()
+                changes = changes, requiresRecompile = Descriptor.requiresRecompile && RequiresRecompile(changes),
+                warnings = changes.Any(change => change.operation != "delete" && string.IsNullOrEmpty(change.afterHash)) ? new[] { "Unity serializes Notification assets and metadata on execution; paths with no predicted after-hash are included for review." } : Array.Empty<string>()
             };
         }
 
@@ -55,12 +55,13 @@ namespace RiseOn.Notification.Editor {
                 if (Descriptor.id is Validate or PreviewCatalog) return new ActionResult { status = "previewed", changes = changes };
                 if (changes.Count == 0) return new ActionResult { status = "noOp" };
                 backend.Apply(Descriptor.id);
-                return new ActionResult { status = "applied", changed = true, changes = backend.Readback(changes), requiresRecompile = changes.Any(change => string.Equals(change.path, NotificationCompiler.Input, StringComparison.OrdinalIgnoreCase)) };
+                return new ActionResult { status = "applied", changed = true, changes = backend.Readback(changes), requiresRecompile = RequiresRecompile(changes) };
             } catch (InvalidOperationException) { return Error("needsInput", "Notification setup needs valid authored settings. Review validation and preview again; renames/removals use the production refactor workflow."); }
             catch (IOException) { return Error("writeFailed", "Notification setup could not write its project files. Check file access and preview again."); }
             catch (UnauthorizedAccessException) { return Error("writeFailed", "Notification setup files are not writable. Check file access and preview again."); }
         }
 
+        static bool RequiresRecompile(List<FileChange> changes) => changes.Any(change => string.Equals(change.path, NotificationCompiler.Catalog, StringComparison.OrdinalIgnoreCase) || string.Equals(change.path, NotificationCompiler.Input, StringComparison.OrdinalIgnoreCase) || change.path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || change.path.EndsWith(".asmref", StringComparison.OrdinalIgnoreCase));
         static bool SameChanges(List<FileChange> first, List<FileChange> second) => first != null && second != null && first.Count == second.Count && first.Zip(second, (a, b) => a != null && b != null && a.path == b.path && a.beforeHash == b.beforeHash && a.afterHash == b.afterHash && a.operation == b.operation).All(equal => equal);
         static ActionResult Error(string code, string message) => new() { status = code, errorCode = code, message = message };
     }

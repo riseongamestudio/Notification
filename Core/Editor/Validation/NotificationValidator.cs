@@ -80,7 +80,7 @@ namespace RiseOn.Notification.Editor {
             if (native) issues.AddRange(NotificationSetup.Issues(definitions.Count > 0));
             return issues.ToArray();
         }
-        private static bool Identifier(string value, bool dotted) {
+        internal static bool Identifier(string value, bool dotted) {
             if (string.IsNullOrEmpty(value)) return false;
             return (dotted ? value.Split('.') : new[] { value }).All(x => Regex.IsMatch(x, "^[A-Za-z_][A-Za-z0-9_]*$") && !keywords.Contains(x));
         }

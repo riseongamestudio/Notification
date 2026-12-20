@@ -10,14 +10,14 @@ namespace RiseOn.Notification.Tests {
     public sealed class NotificationSetupActionTests {
         sealed class Backend : INotificationSetupBackend {
             internal string revision = "project-before", state = "authoring-before";
-            internal bool playing;
+            internal bool playing, changeDuringPreview;
             internal int writes;
             internal Exception failure;
             internal List<FileChange> changes = new() { new FileChange("Assets/RiseOn/Notification/Generated/Notification.g.cs", "old", "new", "update") };
             public string Revision => revision;
             public string State => state;
             public bool Playing => playing;
-            public List<FileChange> Preview(string id) => changes.Select(change => new FileChange(change.path, change.beforeHash, change.afterHash, change.operation)).ToList();
+            public List<FileChange> Preview(string id) { if (changeDuringPreview) state += "changed"; return changes.Select(change => new FileChange(change.path, change.beforeHash, change.afterHash, change.operation)).ToList(); }
             public void Apply(string id) { writes++; if (failure != null) throw failure; }
             public List<FileChange> Readback(List<FileChange> entries) => entries;
         }
@@ -53,6 +53,46 @@ namespace RiseOn.Notification.Tests {
             var backend = new Backend { failure = new InvalidOperationException("PRIVATE") }; var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend);
             var result = action.Apply(action.Preview("{}"), backend.revision); Assert.That(result.status, Is.EqualTo("needsInput")); StringAssert.DoesNotContain("PRIVATE", result.message);
             backend.failure = new IOException("PRIVATE PATH"); result = action.Apply(action.Preview("{}"), backend.revision); Assert.That(result.status, Is.EqualTo("writeFailed")); StringAssert.DoesNotContain("PRIVATE", result.message);
+        }
+
+        [TestCase(NotificationSetupAction.Create)] [TestCase(NotificationSetupAction.ApplyCatalog)]
+        public void PlayModeCannotWrite(string id) {
+            var backend = new Backend { playing = true }; var action = new NotificationSetupAction(id, backend); var plan = action.Preview("{}");
+            Assert.That(action.Apply(plan, plan.revision).status, Is.EqualTo("unsupportedMode")); Assert.That(backend.writes, Is.Zero);
+        }
+        [TestCase("[]")] [TestCase("null")] [TestCase("{\"extra\":1}")] [TestCase("{} trailing")]
+        public void InvalidInputCannotPreview(string input) {
+            var backend = new Backend(); var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend);
+            Assert.Throws<ArgumentException>(() => action.Preview(input)); Assert.That(backend.writes, Is.Zero);
+        }
+        [TestCase("action")] [TestCase("input")] [TestCase("changes")] [TestCase("hash")] [TestCase("operation")] [TestCase("preparation")]
+        public void ForgedPlansCannotWrite(string edit) {
+            var backend = new Backend(); var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend); var plan = action.Preview("{}");
+            if (edit == "action") plan.actionId = NotificationSetupAction.Create;
+            if (edit == "input") plan.inputJson = "{\"extra\":true}";
+            if (edit == "changes") plan.changes.Clear();
+            if (edit == "hash") plan.changes[0].afterHash = "forged";
+            if (edit == "operation") plan.changes[0].operation = "delete";
+            if (edit == "preparation") plan.preparationJson = "";
+            Assert.That(action.Apply(plan, plan.revision).changed, Is.False); Assert.That(backend.writes, Is.Zero);
+        }
+        [Test] public void PreviewRejectsConcurrentAuthoringChanges() {
+            var backend = new Backend { changeDuringPreview = true }; var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend);
+            Assert.Throws<InvalidOperationException>(() => action.Preview("{}")); Assert.That(backend.writes, Is.Zero);
+        }
+        [Test] public void RevalidationRejectsConcurrentAuthoringChanges() {
+            var backend = new Backend(); var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend); var plan = action.Preview("{}"); backend.changeDuringPreview = true;
+            Assert.That(action.Apply(plan, plan.revision).status, Is.EqualTo("stalePlan")); Assert.That(backend.writes, Is.Zero);
+        }
+        [Test] public void GeneratedSourceChangesRequireRecompile() {
+            var backend = new Backend(); var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend); var plan = action.Preview("{}");
+            Assert.That(plan.requiresRecompile, Is.True); Assert.That(action.Apply(plan, plan.revision).requiresRecompile, Is.True);
+        }
+        [Test] public void JsonRoundTripKeepsUnknownHashEmptyAndPlanApplicable() {
+            var backend = new Backend(); backend.changes[0].afterHash = "";
+            var action = new NotificationSetupAction(NotificationSetupAction.ApplyCatalog, backend);
+            var plan = UnityEngine.JsonUtility.FromJson<ActionPlan>(UnityEngine.JsonUtility.ToJson(action.Preview("{}")));
+            Assert.That(plan.changes[0].afterHash, Is.EqualTo("")); Assert.That(action.Apply(plan, plan.revision).status, Is.EqualTo("applied"));
         }
     }
 }

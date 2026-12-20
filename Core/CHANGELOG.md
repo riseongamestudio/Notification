@@ -8,6 +8,11 @@
 
 - Add typed headless Core actions for Notification settings creation and catalog validate/preview/apply. Actions use project-owned authoring only, refuse unsafe renames/removals and never send notifications or access devices.
 
+### Fixed
+
+- Require the Core mutation scope, persist authored settings, bind unsaved definition/data state and verify all previewed writes/deletions.
+- Reject malformed declarations, duplicate/unknown rows, unsafe assembly/namespace/output changes, and unowned generated code or assembly references before writing. Pin Core 8.0.21 directly.
+
 ## [5.0.9] - 2026-12-20
 
 ### Fixed

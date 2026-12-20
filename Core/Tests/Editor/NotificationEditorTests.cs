@@ -16,7 +16,7 @@ namespace RiseOn.Notification.Tests {
         // Apply/Revert can replace managed-reference instances and save the authoring asset.
         // Restore the original serialized graph and exact disk bytes, never Apply in cleanup:
         // the user's original draft need not be valid or match the applied catalog.
-        private sealed class AuthoringState : IDisposable {
+        internal sealed class AuthoringState : IDisposable {
             private readonly Dictionary<string, byte[]> files = new(StringComparer.Ordinal);
             private readonly List<(string path, long id, string json, bool dirty)> objects = new();
             private bool disposed;
