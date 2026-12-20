@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [5.0.10] - 2026-12-20
+
+### Added
+
+- Add typed headless Core actions for Notification settings creation and catalog validate/preview/apply. Actions use project-owned authoring only, refuse unsafe renames/removals and never send notifications or access devices.
+
 ## [5.0.9] - 2026-12-20
 
 ### Fixed

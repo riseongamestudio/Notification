@@ -21,11 +21,20 @@ Add `com.riseon.notification` 5.0.9 to the project manifest through the RiseOn r
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notification":"5.0.9"}}
+{"dependencies":{"com.riseon.notification":"5.0.10"}}
 ```
 <!-- /riseon:self-install -->
 
 For a Git checkout, use `https://github.com/riseongamestudio/Notification.git?path=/Core`. For local development, use `file:Core` with the package folder as the path.
+
+## Headless Core actions
+
+The package registers typed headless actions for project-owned authoring. They never open a modal, send a notification, request permission, call `NotificationSdk`, or access a device:
+
+- `notification.settings.create` creates the authoring asset when absent and refuses occupied paths.
+- `notification.catalog.validate` validates authoring and generated-member safety without writing.
+- `notification.catalog.preview` returns the catalog/generated-code/checkpoint diff without writing.
+- `notification.catalog.apply` rechecks revision, authoring state and outputs before invoking the official compiler. Current output is `noOp`; renames/removals fail closed and require the Project Settings refactor workflow.
 
 ## Overview
 

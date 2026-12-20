@@ -132,6 +132,30 @@ namespace RiseOn.Notification.Editor {
         internal static List<(string From, string To)> Renames(NotificationProjectSettings settings) {
             var old = Previous(); return settings.data.definitions.Where(x => old.TryGetValue(x.guid, out var key) && key != x.key).Select(x => (old[x.guid], x.key)).ToList();
         }
+
+        /// <summary>Refuses headless catalog mutations that would silently rename or remove generated members.</summary>
+        internal static string HeadlessMutationProblem(NotificationProjectSettings settings) {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            var baseline = File.Exists(Input) ? File.ReadAllText(Input).Replace("\r\n", "\n") : "";
+            if (string.IsNullOrEmpty(baseline)) return null;
+            var written = new Dictionary<string, string>();
+            foreach (var line in baseline.Split('\n')) {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                var parts = line.Split('|');
+                if (parts.Length is 2 && parts[0] is "V" or "H" or "A" or "N" or "O") continue;
+                if (parts.Length != 3 || parts[0] != "T" || !Guid.TryParseExact(parts[1], "N", out _) || !written.TryAdd(parts[1], parts[2]))
+                    return "The existing Notification generated input is malformed. Repair it before applying through the headless action.";
+            }
+            var current = settings.data.definitions.Where(definition => definition != null).ToDictionary(definition => definition.guid, definition => definition.key);
+            var renames = written.Where(pair => current.TryGetValue(pair.Key, out var key) && key != pair.Value)
+                .Select(pair => $"{pair.Value} -> {current[pair.Key]}").ToArray();
+            var removals = written.Where(pair => !current.ContainsKey(pair.Key)).Select(pair => pair.Value).ToArray();
+            if (renames.Length is 0 && removals.Length is 0) return null;
+            var details = new List<string>();
+            if (renames.Length > 0) details.Add("renames: " + string.Join(", ", renames));
+            if (removals.Length > 0) details.Add("removed types: " + string.Join(", ", removals));
+            return "Notification catalog members changed (" + string.Join("; ", details) + "). Use the production refactor workflow in Project Settings > RiseOn > Notification before regenerating code.";
+        }
         private static Dictionary<string, string> Previous() { return !File.Exists(Input) ? new() : File.ReadAllLines(Input).Select(x => x.Split('|')).Where(x => x.Length is 3 && x[0] is "T").ToDictionary(x => x[1], x => x[2]); }
         internal static string[] Usages(NotificationProjectSettings settings, NotificationDefinition definition) {
             var found = new List<string>();
