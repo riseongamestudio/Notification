@@ -8,7 +8,6 @@ using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Notification.Tests {
-    [NonParallelizable]
     public class NotificationEditorTests {
         private AuthoringState authoring;
         [SetUp] public void PreserveAuthoring() { authoring = new AuthoringState(); }
