@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## [5.0.9] - 2026-12-20
+
 ### Fixed
 
 - Reconcile default-branch sources with the served canonical package, preserve settings/session and UI resources, and retain Unity 6.7-safe validation.
+- Correct the unrelated `Other.Notification` caller in the rename-preview fixture so the probe compiles and remains untouched by the rename.
+- Restore serialized authoring graphs, pending drafts, applied catalogs and generated files after every Editor test, including assertion failures after Apply/Revert. Cleanup no longer reapplies transient target-condition probes or overwrites the user's applied snapshot.
 
 ## [5.0.8] - 2026-12-19
 

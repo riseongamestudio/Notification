@@ -8,7 +8,73 @@ using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Notification.Tests {
+    [NonParallelizable]
     public class NotificationEditorTests {
+        private AuthoringState authoring;
+        [SetUp] public void PreserveAuthoring() { authoring = new AuthoringState(); }
+        [TearDown] public void RestoreAuthoring() { authoring?.Dispose(); authoring = null; }
+
+        // Apply/Revert can replace managed-reference instances and save the authoring asset.
+        // Restore the original serialized graph and exact disk bytes, never Apply in cleanup:
+        // the user's original draft need not be valid or match the applied catalog.
+        private sealed class AuthoringState : IDisposable {
+            private readonly Dictionary<string, byte[]> files = new(StringComparer.Ordinal);
+            private readonly List<(string path, long id, string json, bool dirty)> objects = new();
+            private bool disposed;
+            internal AuthoringState() {
+                var settings = NotificationProjectSettings.Find();
+                var inputs = settings == null ? Enumerable.Empty<string>() : new[] { AssetDatabase.GetAssetPath(settings), AssetDatabase.GetAssetPath(settings.data) }
+                    .Concat(settings.data.definitions.Where(x => x != null).Select(AssetDatabase.GetAssetPath));
+                foreach (var path in Paths().Concat(inputs.SelectMany(x => new[] { x, x + ".meta" })).Distinct(StringComparer.Ordinal))
+                    files.Add(path, File.Exists(path) ? File.ReadAllBytes(path) : null);
+                foreach (var path in files.Keys.Where(x => x.EndsWith(".asset", StringComparison.Ordinal))) {
+                    foreach (var value in AssetDatabase.LoadAllAssetsAtPath(path)) {
+                        if (value != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(value, out _, out long id))
+                            objects.Add((path, id, EditorJsonUtility.ToJson(value), EditorUtility.IsDirty(value)));
+                    }
+                }
+            }
+            private static IEnumerable<string> Paths() {
+                var paths = Directory.Exists(NotificationProjectSettings.Folder)
+                    ? Directory.GetFiles(NotificationProjectSettings.Folder, "*", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/'))
+                    : Enumerable.Empty<string>();
+                return paths.Concat(new[] { NotificationCompiler.Input, NotificationCompiler.Catalog, NotificationCompiler.Snapshot, NotificationCompiler.Refactored })
+                    .SelectMany(x => new[] { x, x.EndsWith(".meta", StringComparison.Ordinal) ? x : x + ".meta" }).Distinct(StringComparer.Ordinal);
+            }
+            public void Dispose() {
+                if (disposed) return;
+                disposed = true;
+                var failures = new List<Exception>();
+                var imports = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var path in Paths().Concat(files.Keys).Distinct(StringComparer.Ordinal).ToArray()) {
+                    try {
+                        files.TryGetValue(path, out var before);
+                        if (before == null) { if (File.Exists(path)) { File.Delete(path); Import(path); } }
+                        else if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(before)) {
+                            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)); File.WriteAllBytes(path, before); Import(path);
+                        }
+                    } catch (Exception error) { failures.Add(error); }
+                }
+                foreach (var path in imports) {
+                    try { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate); }
+                    catch (Exception error) { failures.Add(error); }
+                }
+                // Restore pending in-memory edits after reimport, including unsaved managed references.
+                foreach (var saved in objects) {
+                    try {
+                        var value = AssetDatabase.LoadAllAssetsAtPath(saved.path).Single(x => x != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(x, out _, out long id) && id == saved.id);
+                        EditorJsonUtility.FromJsonOverwrite(saved.json, value);
+                        if (saved.dirty) EditorUtility.SetDirty(value); else EditorUtility.ClearDirty(value);
+                    } catch (Exception error) { failures.Add(error); }
+                }
+                if (failures.Count > 0) throw new AggregateException("Could not restore Notification test authoring state.", failures);
+                void Import(string path) {
+                    if (!path.StartsWith("Assets/", StringComparison.Ordinal)) return;
+                    var asset = path.EndsWith(".meta", StringComparison.Ordinal) ? path.Substring(0, path.Length - 5) : path;
+                    if (asset.EndsWith(".asset", StringComparison.Ordinal)) imports.Add(asset);
+                }
+            }
+        }
         [Test]
         public void ForegroundPushQueuedBeforeCloudSubscriptionIsDeliveredAfterSubscription() {
             NotificationRemoteResponses.Reset();
@@ -214,7 +280,7 @@ namespace RiseOn.Notification.Tests {
         [Test] public void RenamePreviewUsesCompiledSymbolAndRejectsStaleCallers() {
             var settings = NotificationProjectSettings.Find(); var key = settings.data.definitions[0].key; var type = NotificationCompiler.OutputType(settings);
             var path = "Assets/NotificationsRenameProbe.cs"; var original = "using Alias = global::" + type.FullName + "; using static global::" + type.FullName + "; class NotificationsRenameProbe { object A = Alias." + key + "; object B = " + key + "; string C = nameof(Alias." + key + "); string Literal = \"" + key + "\"; }";
-            original += "\r\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\r\nclass DocumentedProbe {}\r\nnamespace Other { class Notification { public static object " + key + "; } }\r\nclass OtherProbe { object Value = Other.Notifications." + key + "; }";
+            original += "\r\n/// <see cref=\"" + type.FullName + "." + key + "\"/>\r\nclass DocumentedProbe {}\r\nnamespace Other { class Notification { public static object " + key + "; } }\r\nclass OtherProbe { object Value = Other.Notification." + key + "; }";
             File.WriteAllText(path, original); AssetDatabase.ImportAsset(path);
             var originals = new System.Collections.Generic.Dictionary<string, byte[]>();
             try {
@@ -223,7 +289,7 @@ namespace RiseOn.Notification.Tests {
                 CodeRename.Apply(plan);
                 var changed = File.ReadAllText(path); Assert.That(changed.Contains("Alias.RenamedReminder"), Is.True); Assert.That(changed.Contains("nameof(Alias.RenamedReminder)"), Is.True); Assert.That(changed.Contains("string Literal = \"" + key + "\""), Is.True);
                 Assert.That(changed.Contains("cref=\"" + type.FullName + ".RenamedReminder\""), Is.True);
-                Assert.That(changed.Contains("Other.Notifications." + key), Is.True);
+                Assert.That(changed.Contains("Other.Notification." + key), Is.True);
                 File.WriteAllText(path, original + " // caller changed"); Assert.Throws<InvalidOperationException>(() => CodeRename.Apply(plan)); Assert.That(File.ReadAllText(path).Contains("RenamedReminder"), Is.False);
             } finally { foreach (var caller in originals) File.WriteAllBytes(caller.Key, caller.Value); AssetDatabase.DeleteAsset(path); }
         }
@@ -310,8 +376,8 @@ namespace RiseOn.Notification.Tests {
             public bool Evaluate(NotificationTargetContext target) { calls++; throw new InvalidOperationException("Authoring must not evaluate target conditions."); }
         }
         [Test] public void TargetConditionPersistsThroughApplyRevertAndRejectsMissingTypeWithoutEvaluation() {
-            var settings = NotificationProjectSettings.Find(); var previous = settings.data; var rules = previous.rules.ToArray();
-            const string missingPath = "Assets/NotificationsMissingTargetProbe.asset";
+            var settings = NotificationProjectSettings.Find(); var previous = settings.data;
+            var missingPath = AssetDatabase.GenerateUniqueAssetPath("Assets/NotificationsMissingTargetProbe.asset");
             TargetAuthoringProbe.calls = 0;
             var rule = new NotificationRule { type = previous.definitions[0], hours = new() { 24 }, targetCondition = new TargetAuthoringProbe() };
             previous.rules.Add(rule);
@@ -336,8 +402,26 @@ namespace RiseOn.Notification.Tests {
                 Assert.Throws<InvalidOperationException>(() => NotificationCompiler.Apply(settings));
                 Assert.That(TargetAuthoringProbe.calls, Is.Zero);
             } finally {
-                settings.data = previous; previous.rules.Clear(); previous.rules.AddRange(rules); NotificationCompiler.Apply(settings); AssetDatabase.DeleteAsset(missingPath);
+                settings.data = previous;
+                AssetDatabase.DeleteAsset(missingPath);
             }
+        }
+        [TestCase(false)] [TestCase(true)]
+        public void FailedAuthoringTestRestoresPendingDraftAndAppliedFiles(bool revert) {
+            var settings = NotificationProjectSettings.Find();
+            settings.data.minimumSessionDuration += 0.5f;
+            var draft = EditorJsonUtility.ToJson(settings.data);
+            var paths = new[] { AssetDatabase.GetAssetPath(settings), NotificationCompiler.Input, NotificationCompiler.Catalog, NotificationCompiler.Snapshot, NotificationCompiler.OutputPath(settings) };
+            var before = paths.ToDictionary(x => x, File.ReadAllBytes);
+            Assert.Throws<AssertionException>(() => {
+                using var saved = new AuthoringState();
+                settings.data.rules.Add(new NotificationRule { type = settings.data.definitions[0], hours = new() { 24 }, targetCondition = new TargetAuthoringProbe() });
+                NotificationCompiler.Apply(settings);
+                if (revert) NotificationCompiler.Revert(settings);
+                throw new AssertionException("Simulated failure after Apply/Revert.");
+            });
+            Assert.That(EditorJsonUtility.ToJson(settings.data), Is.EqualTo(draft));
+            foreach (var pair in before) Assert.That(File.ReadAllBytes(pair.Key), Is.EqualTo(pair.Value), pair.Key);
         }
         [Test] public void ValidatorAllowsNullRootAndRejectsMissingStandardNodeChildren() {
             var settings = NotificationProjectSettings.Find(); var rule = new NotificationRule { type = settings.data.definitions[0], hours = new() { 24 } }; settings.data.rules.Add(rule);
