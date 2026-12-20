@@ -1,6 +1,12 @@
 # Change log
 
-## [3.0.0] - 2026-12-19
+## [Unreleased]
+
+### Fixed
+
+- Reconcile default-branch sources with the served canonical package, preserve settings/session and UI resources, and retain Unity 6.7-safe validation.
+
+## [3.0.9] - 2026-12-19
 
 ### Changed
 

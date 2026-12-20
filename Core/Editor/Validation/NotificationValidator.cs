@@ -88,7 +88,7 @@ namespace RiseOn.Notification.Editor {
         private static void CheckCondition(SerializedProperty node, bool required, HashSet<string> path, string source, List<string> issues) {
             if (node == null) { issues.Add(source + ": missing serialized condition structure."); return; }
             if (node.managedReferenceValue == null) { if (required) issues.Add(source + ": missing operand at " + node.propertyPath); return; }
-            var id = node.serializedObject.targetObject.GetInstanceID() + ":" + node.managedReferenceId;
+            var id = "managed:" + node.managedReferenceId.ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (!path.Add(id)) { issues.Add(source + ": condition cycle at " + node.propertyPath); return; }
             switch (node.managedReferenceValue) {
                 case RiseOn.Proposition.PropositionNot:
@@ -103,7 +103,7 @@ namespace RiseOn.Notification.Editor {
                     var asset = node.FindPropertyRelative("source.value")?.objectReferenceValue;
                     if (asset == null) issues.Add(source + ": External source is missing.");
                     else {
-                        var key = "asset:" + asset.GetInstanceID();
+                        var key = "asset:" + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
                         if (!path.Add(key)) issues.Add(source + ": External asset cycle.");
                         else {
                             var serialized = new SerializedObject(asset); var proposition = serialized.FindProperty("proposition");
