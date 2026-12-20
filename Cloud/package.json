@@ -1,6 +1,6 @@
 {
   "name": "com.riseon.notification.cloud",
-  "version": "3.0.9",
+  "version": "3.0.10",
   "displayName": "RiseOn Notification Cloud",
   "description": "Firebase Cloud Messaging for RiseOn games",
   "unity": "6000.7",
