@@ -32,7 +32,7 @@ namespace RiseOn.Notification {
             };
         }
     }
-    internal static class NotificationCollectionUtils {
+    internal static class NotificationCollectionUtility {
         internal static bool ContainsId(this IReadOnlyCollection<string> values, string id) { foreach (var value in values) if (value == id) return true; return false; }
     }
 }
