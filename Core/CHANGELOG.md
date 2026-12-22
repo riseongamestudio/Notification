@@ -2,6 +2,7 @@
 
 ## [6.0.0] - 2026-12-23
 
+- Require `com.riseon.proposition` 4.0.5: 4.0.4 did not compile for Android and iOS when only `ODIN_INSPECTOR_4_1` is defined there.
 - Settings: each notification type and schedule rule is a foldable row, the key is edited in the row's title, a time is typed as HH:mm, and fields that belong to no list are outside the list sections. "Duplicate type" moved to the row's right-click menu.
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - **Breaking:** `NotificationResult` -> `Result<NotificationCode>` and `NotificationOutcome` -> `NotificationCode`; test `IsSuccess`, read `Error.Exception`.
