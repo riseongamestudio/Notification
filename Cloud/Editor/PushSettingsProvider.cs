@@ -26,7 +26,7 @@ namespace RiseOn.Notification.Cloud.Editor {
         private static bool Pending => draft != null && EditorJsonUtility.ToJson(draft) != baseline;
         private static BuildTarget Target => targetIndex is 0 ? BuildTarget.Android : BuildTarget.iOS;
 
-        [MenuItem("RiseOn/Notification/Cloud")]
+        [MenuItem("RiseOn/Notification/Cloud", priority = 1001)]
         private static void Open() => SettingsService.OpenProjectSettings(Page);
 
         [InitializeOnLoadMethod]
@@ -54,6 +54,7 @@ namespace RiseOn.Notification.Cloud.Editor {
             if (issues != null) foreach (var issue in issues) DrawIssue(issue);
             var problem = RuntimeProblem(draft);
             if (problem != null) HelpBoxUtility.Draw(problem, MessageType.Error);
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(NotificationCloudSdk.Boot);
             var needsRefactor = problem == null && PushKeys.Renames(applied, draft).Count > 0;
             if (Pending) {
                 var choice = HelpBoxUtility.Draw("Runtime edits are waiting to be applied. They include notification type keys.",
