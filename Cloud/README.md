@@ -6,28 +6,42 @@ This package adds Firebase Cloud Messaging integration, push authoring, topic ma
 
 ## Requirements
 
-- Unity 6000.7.0f1 or newer.
-- `com.riseon.notification` 5.0.0.
-- `com.riseon.firebase` 8.0.5.
-- `com.google.firebase.app` and `com.google.firebase.messaging` 13.17.0.
-- `com.riseon.bootstrap` 6.0.2.
-- `com.riseon.debug` 5.0.7.
-- `com.unity.mobile.notifications` 2.5.0.
-- `com.unity.modules.uielements` 1.0.0.
-- `com.unity.nuget.newtonsoft-json` 3.2.1.
-- Odin Inspector 4.1 for editor authoring.
+| Dependency | Installation | Purpose |
+|---|---|---|
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.notification` | Automatic, RiseOn registry | Local notifications and settings |
+| `com.riseon.firebase` | Automatic, RiseOn registry | Starts Firebase |
+| `com.google.firebase.messaging` | Automatic, RiseOn registry | Push messages |
+| `com.google.firebase.app` | Automatic, RiseOn registry | Native Firebase app |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
+| `com.unity.mobile.notifications` | Automatic, Unity registry | Local notifications |
+| `com.unity.modules.uielements` | Automatic, built into Unity | Consent view |
+| `com.riseon.debug` | Automatic, RiseOn registry | Developer commands |
+| `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
 
 ## Installation
 
-Add `com.riseon.notification.cloud` 3.0.10 to the project manifest through the RiseOn registry.
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.notification.cloud":"3.0.10"}}
+{
+  "scopedRegistries": [
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.firebase"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
+  ],
+  "dependencies": {
+    "com.riseon.notification.cloud": "3.0.10"
+  }
+}
 ```
 <!-- /riseon:self-install -->
 
-For a Git checkout, use `https://github.com/riseongamestudio/Notification.git?path=/Cloud`. For local development, use `file:Cloud` with the package folder as the path.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Notification.git?path=/Cloud`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.notification.cloud": "file:D:/path/to/Notification/Cloud"`. Keep the registries above: the dependencies come from them.
 
 ## Overview
 
@@ -72,7 +86,7 @@ The pack destroys the instance when the method returns. Return `null` when the p
 
 ## Headless authoring
 
-Core 8.0.21 exposes the same project-owned Cloud setup through typed actions. They are offline and never contact Firebase, inspect credentials, send a push, or access a device:
+Core exposes the same project-owned Cloud setup through typed actions. They are offline and never contact Firebase, inspect credentials, send a push, or access a device:
 
 - `notification.cloud.settings.create` with `{}` creates the settings asset and metadata if absent.
 - `notification.cloud.settings.validate` with `{}` validates the saved settings without writing.
