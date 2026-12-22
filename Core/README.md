@@ -67,6 +67,23 @@ Notification owns local reminder scheduling, durable reminder state, permission 
 
 Rules must be deterministic and side-effect free. Target conditions read already-loaded game state and must not start asynchronous work. Keep generated catalogs and settings under source control.
 
+```csharp
+using RiseOn.Notification;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class AllowNotifications : MonoBehaviour {
+    [SerializeField] private Button allow;
+
+    private void Start() => allow.onClick.AddListener(Ask);
+
+    private async void Ask() {
+        var state = await NotificationSdk.RequestPermissionAsync(destroyCancellationToken);
+        Debug.Log(state);
+    }
+}
+```
+
 ## Components
 
 - Notification settings and generated catalogs.
