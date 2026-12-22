@@ -143,7 +143,8 @@ namespace RiseOn.Notification.Tests {
             try {
                 Assert.That(NotificationSdk.Boot.CreateDefaults(), Is.Not.Null);
                 Assert.That(NotificationSdk.Snapshot, Is.Null);
-                Assert.Throws<InvalidOperationException>(() => _ = NotificationSettings.Current);
+                Assert.That(NotificationSettings.Current, Is.Null);
+                Assert.That(NotificationSdk.ClearAllDelivered().Outcome, Is.EqualTo(NotificationOutcome.NotConfigured));
             } finally { Assert.That(AssetDatabase.MoveAsset(held, NotificationCompiler.Catalog), Is.Empty); }
         }
         [TestCase(true)] [TestCase(false)]

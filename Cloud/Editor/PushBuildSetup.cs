@@ -11,14 +11,13 @@ using Unity.Notifications.iOS;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 using UnityEngine;
 using NativeSettings = Unity.Notifications.NotificationSettings;
 
 // Cloud intentionally configures the shared native notification settings.
 #pragma warning disable NTF100
 namespace RiseOn.Notification.Cloud.Editor {
-    internal enum PushFix { None, Setup, LocalSettings, PlayerSettings, FirebaseSettings, FirebaseAsset, Apns, Policy, Packages }
+    internal enum PushFix { None, Setup, LocalSettings, PlayerSettings, FirebaseSettings, FirebaseAsset, Apns, Policy }
 
     internal readonly struct PushIssue {
         internal readonly string id, message;
@@ -91,13 +90,6 @@ namespace RiseOn.Notification.Cloud.Editor {
             }
             catch (Exception error) { issues.Add(new("policy.invalid", error.Message, PushFix.Policy)); }
 
-            var packages = PackageInfo.GetAllRegisteredPackages();
-            CheckPackage(packages, issues, "com.riseon.notification", "2.1.0", minimum: true);
-            CheckPackage(packages, issues, "com.riseon.firebase", "6.1.0", minimum: true);
-            CheckPackage(packages, issues, "com.google.firebase.app", "13.17.0");
-            CheckPackage(packages, issues, "com.google.firebase.messaging", "13.17.0");
-            CheckPackage(packages, issues, "com.unity.mobile.notifications", "2.5.0");
-
             var local = Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
             if (local == null || local.autoRequestPermissionOnAppOpen)
                 issues.Add(new("permission.auto", "Apply local Notification settings with Automatically request permission on app open disabled.", PushFix.LocalSettings));
@@ -149,19 +141,6 @@ namespace RiseOn.Notification.Cloud.Editor {
                 }
             }
             return issues;
-
-            static void CheckPackage(PackageInfo[] packages, List<PushIssue> issues, string name, string version, bool minimum = false) {
-                var actual = packages.FirstOrDefault(package => package.name == name)?.version;
-                if (minimum ? !CompatibleVersion(actual, version) : actual != version)
-                    issues.Add(new("dependency." + name, $"Install {name} {(minimum ? "compatible with " : "")}{version}. Found {actual ?? "no installed version"}.",
-                        PushFix.Packages, destination: name));
-            }
-        }
-
-        internal static bool CompatibleVersion(string installed, string minimum) {
-            var stable = installed?.Split('+')[0];
-            return Version.TryParse(stable, out var actual) && actual.Build >= 0 && actual.Revision < 0 &&
-                Version.TryParse(minimum, out var required) && actual.Major == required.Major && actual >= required;
         }
 
         internal static string Preview(PushSettings settings, BuildTarget target) { return target switch {

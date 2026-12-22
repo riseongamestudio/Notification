@@ -34,7 +34,7 @@ namespace RiseOn.Notification {
         public static NotificationResult RemoveReminder(NotificationType type) { return session is { Ready: true } ? Current.RemoveReminder(type) : NotReady("Remove reminder"); }
         public static NotificationResult ClearDelivered(NotificationType type) { return session is { Ready: true } ? Current.ClearDelivered(type) : NotReady("Clear delivered"); }
         public static NotificationResult ClearAllDelivered() { return session is { Ready: true } ? Current.ClearDelivered(null) : NotReady("Clear all owned delivered"); }
-        private static NotificationResult NotReady(string operation) { CheckThread(); return new(NotificationOutcome.NotReady, operation); }
+        private static NotificationResult NotReady(string operation) { CheckThread(); return new(NotificationSettings.Current == null ? NotificationOutcome.NotConfigured : NotificationOutcome.NotReady, operation); }
         internal static async Task Initialize(CancellationToken token) {
             CheckThread(); token.ThrowIfCancellationRequested();
             if (session != null) throw new InvalidOperationException("Notification has already initialized this session.");
@@ -79,7 +79,13 @@ namespace RiseOn.Notification {
             if (!NotificationPlatform.Supports(Application.platform)) {
                 const string reason = "Notification is unsupported on this platform; use Android, iOS, or Editor simulation.";
                 if (!unsupportedReported) { unsupportedReported = true; UnityEngine.Debug.LogError(reason); }
-                return BootResult.NotApplicable(reason);
+                return BootResult.NotApplicable(reason, postcondition: true);
+            }
+            if (NotificationSettings.Current == null) {
+                const string problem = "Notification is not configured. Open Project Settings > RiseOn > Notification.";
+                // In the Editor PlayCheck reports this once. The build validator keeps it out of players, so there it is a real fault.
+                if (!Application.isEditor) UnityEngine.Debug.LogError(problem);
+                return BootResult.NotApplicable(problem, postcondition: true);
             }
             try { await NotificationSdk.Initialize(token); return BootResult.Succeeded("Notification ledger and backend initialized"); }
             catch (OperationCanceledException) { throw; }
