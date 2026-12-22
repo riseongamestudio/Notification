@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -227,7 +228,7 @@ namespace RiseOn.Notification.Cloud.Tests {
                 registrations++;
                 return registrations is 1 ? Task.FromException<bool>(new InvalidOperationException("registration failed")) : Task.FromResult(true);
             });
-            var starting = step.ExecuteAsync(null, default);
+            var starting = step.ExecuteAsync(null, default).AsTask();
             Assert.That(starting.IsCompleted, Is.False);
             Assert.That(registrations, Is.Zero);
             ready.SetResult(true);

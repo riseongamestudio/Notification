@@ -2,6 +2,7 @@
   "name": "RiseOn.Notification.Cloud.Tests",
   "rootNamespace": "RiseOn.Notification.Cloud.Tests",
   "references": [
+    "UniTask",
     "RiseOn.Notification.Cloud",
     "RiseOn.Notification.Cloud.Editor",
     "RiseOn.Notification",

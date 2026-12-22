@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
@@ -15,7 +16,7 @@ namespace RiseOn.Notification.Tests {
             var callbacks = 0; NotificationSdk.Opened += _ => callbacks++;
             using var harness = new BootHarness(null, NotificationSdk.Boot); harness.Start();
             for (var frame = 0; !harness.Completed.IsCompleted && frame < 120; frame++) { harness.Tick(); yield return null; }
-            Assert.That(harness.Completed.IsCompleted, Is.True); var ready = NotificationSdk.Boot.WhenReady(); Assert.That(ready.IsCompletedSuccessfully, Is.True); Assert.That(ready.Result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
+            Assert.That(harness.Completed.IsCompleted, Is.True); var ready = NotificationSdk.Boot.WhenReady().AsTask(); Assert.That(ready.IsCompletedSuccessfully, Is.True); Assert.That(ready.Result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
             Assert.That(NotificationSdk.Snapshot.Ready, Is.True, "Boot readiness must be immediately observable without waiting for another host Update."); Assert.That(NotificationSdk.Snapshot.Source, Is.EqualTo(NotificationSource.Simulation));
             var permission = NotificationSdk.RequestPermission();
             yield return null;

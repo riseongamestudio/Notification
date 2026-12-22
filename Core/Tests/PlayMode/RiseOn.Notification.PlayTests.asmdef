@@ -2,6 +2,7 @@
   "name": "RiseOn.Notification.PlayTests",
   "rootNamespace": "RiseOn.Notification.PlayTests",
   "references": [
+    "UniTask",
     "RiseOn.Notification",
     "RiseOn.Notification.Simulation",
     "UnityEngine.UI",
