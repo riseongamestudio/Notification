@@ -2,6 +2,7 @@
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Bootstrap;
 using UnityEngine;
 namespace RiseOn.Notification {
@@ -43,7 +44,7 @@ namespace RiseOn.Notification {
             try {
                 var backend = NotificationPlatform.Create(host);
                 var path = Path.Combine(Application.persistentDataPath, backend.Source is NotificationSource.Simulation ? "RiseOnNotification.simulation.json" : "RiseOnNotification.json");
-                session = new(settings, new NotificationStore(path), backend, () => DateTimeOffset.UtcNow, () => Time.realtimeSinceStartupAsDouble, ReadLocalZone, () => Boot.WhenReady().IsCompletedSuccessfully && Boot.WhenReady().Result.Outcome is BootOutcome.Succeeded);
+                session = new(settings, new NotificationStore(path), backend, () => DateTimeOffset.UtcNow, () => Time.realtimeSinceStartupAsDouble, ReadLocalZone, () => Boot.Result?.Outcome is BootOutcome.Succeeded);
                 if (waiting != null) foreach (Action<NotificationOpenContext> handler in waiting.GetInvocationList()) session.Subscribe(handler);
                 await session.Initialize(); token.ThrowIfCancellationRequested(); host.session = session;
             } catch { if (host != null) UnityEngine.Object.Destroy(host.gameObject); session = null; throw; }
@@ -68,13 +69,13 @@ namespace RiseOn.Notification {
         private static void ResetUnsupported() { unsupportedReported = false; }
         internal Notification() { }
         public override bool CanRetry => true;
-        public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
+        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
             if (action is not BootAction.Retry) throw new InvalidOperationException("Notification supports Retry recovery only.");
             return ExecuteAsync(context, token);
         }
         public override BootStepSettings CreateDefaults() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Stages<NotificationStage>(); }
-        public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+        public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context.Begin(NotificationStage.Initialize);
             if (!NotificationPlatform.Supports(Application.platform)) {
                 const string reason = "Notification is unsupported on this platform; use Android, iOS, or Editor simulation.";

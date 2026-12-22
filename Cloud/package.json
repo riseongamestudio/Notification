@@ -8,6 +8,7 @@
     "name": "RiseOn"
   },
   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
     "com.riseon.notification": "5.0.8",
     "com.riseon.firebase": "8.0.5",
     "com.google.firebase.messaging": "13.17.0",

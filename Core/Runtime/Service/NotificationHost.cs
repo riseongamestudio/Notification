@@ -9,11 +9,9 @@ namespace RiseOn.Notification {
         private bool finished;
         private bool paused;
         private void Update() {
-            if (finished || session == null) return;
-            var ready = NotificationSdk.Boot.WhenReady();
-            if (!ready.IsCompleted) return;
+            if (finished || session == null || NotificationSdk.Boot.Result is not { } result) return;
             finished = true;
-            if (ready.IsCompletedSuccessfully && ready.Result.Outcome is BootOutcome.Succeeded) { session.SetInitialBackground(paused); NotificationSdk.FinishBoot(); }
+            if (result.Outcome is BootOutcome.Succeeded) { session.SetInitialBackground(paused); NotificationSdk.FinishBoot(); }
         }
         private void OnApplicationPause(bool paused) { this.paused = paused; session?.Pause(paused); }
         private void OnApplicationFocus(bool focused) { session?.Focus(focused); }

@@ -2,6 +2,7 @@
   "name": "RiseOn.Notification",
   "rootNamespace": "RiseOn.Notification",
   "references": [
+    "UniTask",
     "RiseOn.Bootstrap",
     "RiseOn.Proposition",
     "RiseOn.Serialization",

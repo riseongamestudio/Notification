@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Bootstrap;
 using RiseOn.Firebase;
 using UnityEngine;
@@ -204,7 +205,7 @@ namespace RiseOn.Notification.Cloud {
             }
         }
 
-        public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+        public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             token.ThrowIfCancellationRequested();
             context?.Begin(PushBootStage.Initialize);
             if (!NotificationPlatformSupported()) {
@@ -229,7 +230,7 @@ namespace RiseOn.Notification.Cloud {
             }
         }
 
-        public override Task<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
+        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
             if (action is not BootAction.Retry) throw new ArgumentException("Push initialization supports Retry.", nameof(action));
             return ExecuteAsync(context, token);
         }

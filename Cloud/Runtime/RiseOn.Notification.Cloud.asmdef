@@ -2,6 +2,7 @@
   "name": "RiseOn.Notification.Cloud",
   "rootNamespace": "RiseOn.Notification.Cloud",
   "references": [
+    "UniTask",
     "RiseOn.Notification",
     "RiseOn.Firebase",
     "RiseOn.Bootstrap"
