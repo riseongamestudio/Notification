@@ -118,11 +118,7 @@ namespace RiseOn.Notification.Editor {
     }
     [InitializeOnLoad] internal static class NotificationPlayValidation {
         static NotificationPlayValidation() {
-            EditorApplication.playModeStateChanged += state => {
-                if (state is not PlayModeStateChange.ExitingEditMode) return;
-                try { NotificationValidator.Validate(false); }
-                catch (Exception error) { EditorApplication.isPlaying = false; UnityEngine.Debug.LogException(error); }
-            };
+            PlayCheck.Register("Notification", NotificationSettingsProvider.Page, () => { NotificationValidator.Validate(false); return Array.Empty<string>(); });
         }
     }
 }

@@ -136,7 +136,6 @@ namespace RiseOn.Notification.Cloud.Editor {
                 PushFix.Apns => "APNs config",
                 PushFix.FirebaseSettings => "Firebase settings",
                 PushFix.FirebaseAsset => "Select config",
-                PushFix.Packages => "Package Manager",
                 _ => null
             };
             if (!HelpBoxUtility.Draw(issue.message, issue.blocking ? MessageType.Error : MessageType.Warning,
@@ -157,7 +156,6 @@ namespace RiseOn.Notification.Cloud.Editor {
                     if (asset != null) { Selection.activeObject = asset; EditorGUIUtility.PingObject(asset); }
                     else SettingsService.OpenProjectSettings(FirebasePage);
                     break;
-                case PushFix.Packages: UnityEditor.PackageManager.UI.Window.Open(issue.destination); break;
             }
         }
 

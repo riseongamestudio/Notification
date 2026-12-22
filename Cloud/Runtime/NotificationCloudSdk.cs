@@ -74,10 +74,10 @@ namespace RiseOn.Notification.Cloud {
             static async Task<bool> InitializeCoreAsync(CancellationToken token) {
                 CheckThread();
                 if (session != null) return true;
-                var settings = Resources.Load<PushSettings>(PushSettings.Resource) ??
-                    throw new InvalidOperationException("Create Notification > Cloud settings.");
-                if (!settings.enabledForGame) return false;
+                var settings = Resources.Load<PushSettings>(PushSettings.Resource);
+                if (settings == null || !settings.enabledForGame) return false;
                 settings.Validate();
+                if (NotificationSdk.Snapshot == null) throw new InvalidOperationException("Notification Cloud needs local Notification. Create and Apply its settings in Project Settings > RiseOn > Notification.");
                 if (!FirebaseSdk.IsReady) throw new InvalidOperationException("FirebaseSdk.Boot is not ready.");
                 if (!Application.isEditor && FirebaseSdk.IsSimulated) throw new InvalidOperationException("Push needs a native Firebase app.");
                 var project = "simulation";
@@ -166,7 +166,7 @@ namespace RiseOn.Notification.Cloud {
                         var value = pending.Dequeue();
                         foreach (Action<PushMessage> handler in handlers.GetInvocationList()) {
                             try { handler(value); }
-                            catch (Exception error) { UnityEngine.Debug.LogWarning("Push callback failed (" + error.GetType().Name + ")."); }
+                            catch (Exception error) { UnityEngine.Debug.LogException(error); }
                         }
                     }
                 } finally { dispatching = false; }
@@ -210,7 +210,7 @@ namespace RiseOn.Notification.Cloud {
             if (!NotificationPlatformSupported()) {
                 const string reason = "Push notifications support Android, iOS and Editor simulation.";
                 if (!reportedUnsupported) { reportedUnsupported = true; UnityEngine.Debug.LogError(reason); }
-                return BootResult.NotApplicable(reason);
+                return BootResult.NotApplicable(reason, postcondition: true);
             }
             try {
                 await waitUntilReady(token);
@@ -220,7 +220,7 @@ namespace RiseOn.Notification.Cloud {
                 PushTransport.LogDelegate("after-boot");
 #endif
                 return initialized ? BootResult.Succeeded("Push policy and callbacks ready") :
-                    BootResult.Skipped("Notification Cloud disabled in project settings");
+                    BootResult.Skipped("Notification Cloud is not configured or is disabled in project settings", postcondition: true);
             } catch (OperationCanceledException) when (token.IsCancellationRequested) {
                 return BootResult.Canceled("Push startup canceled");
             } catch (Exception error) {

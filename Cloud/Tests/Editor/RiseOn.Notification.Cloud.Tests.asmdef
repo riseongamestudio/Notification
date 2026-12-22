@@ -5,7 +5,9 @@
     "RiseOn.Notification.Cloud",
     "RiseOn.Notification.Cloud.Editor",
     "RiseOn.Notification",
-    "RiseOn.Bootstrap"
+    "RiseOn.Bootstrap",
+    "RiseOn.Core",
+    "RiseOn.Core.Editor"
   ],
   "includePlatforms": [
     "Editor"

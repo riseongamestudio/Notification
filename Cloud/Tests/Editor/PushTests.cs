@@ -270,14 +270,6 @@ namespace RiseOn.Notification.Cloud.Tests {
             Assert.That(draft.Preview(settings, DateTimeOffset.UnixEpoch).confirm, Is.True);
         }
 
-        [TestCase("2.1.0", true)]
-        [TestCase("2.1.1", true)]
-        [TestCase("2.2.0", true)]
-        [TestCase("2.0.9", false)]
-        [TestCase("3.0.0", false)]
-        [TestCase("2.1.0-preview.1", false)]
-        public void RiseOnPreflightAcceptsCompatibleReleases(string version, bool compatible) { Assert.That(PushBuildSetup.CompatibleVersion(version, "2.1.0"), Is.EqualTo(compatible)); }
-
         [Test]
         public void KeysAndPolicyRejectInvalidTypesAndEnvironment() {
             Assert.That(PushKeys.Source(settings), Does.Contain("PushTypeKey Reminder = new(\"reminder\")"));

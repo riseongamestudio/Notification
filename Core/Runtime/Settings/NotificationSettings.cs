@@ -15,7 +15,8 @@ namespace RiseOn.Notification {
         [SerializeField] internal List<NotificationDefinition> definitions = new();
         [SerializeField] internal List<NotificationRule> rules = new();
         [SerializeField, HideInInspector] internal string hash;
-        internal static NotificationSettings Current => Resources.Load<NotificationSettings>(ResourceName) ?? throw new InvalidOperationException("Create and Apply Notification settings in Project Settings > RiseOn > Notification.");
+        /// <summary>The applied catalog, or null when the pack is installed but not configured.</summary>
+        internal static NotificationSettings Current => Resources.Load<NotificationSettings>(ResourceName);
     }
     internal enum NotificationRuleKind { Duration, CalendarDay, DailySlots }
     [Serializable, InlineProperty, HideReferenceObjectPicker]
