@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - A failure while reading the Android push intent is logged in full.
 - The link to Bootstrap is the shared one, in the same place on every settings page.
 

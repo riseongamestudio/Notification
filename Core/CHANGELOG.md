@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - No App Open ad follows the permission prompt or the notification settings.
 - The menu opens Notification directly without the Cloud pack.
 - The link to Bootstrap is the shared one, in the same place on every settings page.
