@@ -73,9 +73,9 @@ namespace RiseOn.Notification.Editor {
                 if (EditorUtility.DisplayDialog("Revert unapplied authoring", "Restore the last applied authoring snapshot. Refactored scripts, generated code, and Unity notification setup remain unchanged.", "Revert unapplied authoring", "Keep authoring edits")) NotificationCompiler.Revert(settings);
             });
             if (File.Exists(NotificationCompiler.Input) && GUILayout.Button("Show generated input")) EditorGUIUtility.PingObject(AssetDatabase.LoadMainAssetAtPath(NotificationCompiler.Input));
-            using (var section = new Section("Notification", "Definitions keep their .meta identity when renamed or moved. Removing a type first previews callers and bindings.", buttons: 1, padded: false)) {
-                if (section.Button(0, SdfIconType.Plus, "Create a notification type")) Run(() => settings.Add());
-                definitions.Draw(settings.data.definitions.Count, index => DrawDefinition(settings, index), "Add a type to start.",
+            using (var section = Section.Foldout("RiseOn.Notification.Types", "Notification", "Definitions keep their .meta identity when renamed or moved. Removing a type first previews callers and bindings.", buttons: 1, padded: false, showArrow: settings.data.definitions.Count > 0)) {
+                if (section.Button(0, SdfIconType.Plus, "Create a notification type")) Run(() => { settings.Add(); SessionState.SetBool("RiseOn.Notification.Types", true); });
+                if (section.Open) definitions.Draw(settings.data.definitions.Count, index => DrawDefinition(settings, index), "Add a type to start.",
                     (from, to) => Run(() => { Undo.RecordObject(settings.data, "Reorder notification types"); var item = settings.data.definitions[from]; settings.data.definitions.RemoveAt(from); settings.data.definitions.Insert(to, item); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }),
                     index => Run(() => {
                         var item = settings.data.definitions[index];
@@ -84,9 +84,9 @@ namespace RiseOn.Notification.Editor {
                         if (!EditorUtility.DisplayDialog("Remove notification type", "Callers and bindings:\n" + (usages.Length is 0 ? "None found in the current Editor compilation and asset bindings." : string.Join("\n", usages)) + "\nThe definition asset remains available for Undo/Revert. Remove or reassign remaining usages before Apply.", "Remove from catalog", "Keep")) return;
                         Undo.RecordObject(settings.data, "Remove notification type"); settings.data.definitions.RemoveAt(index); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data);
                     }));
-                var project = projectTree.Begin(settings);
-                project.Children["outputNamespace"].Draw(new GUIContent("Namespace")); project.Children["outputAssembly"].Draw(new GUIContent("Game assembly")); projectTree.End();
             }
+            var project = projectTree.Begin(settings);
+            project.Children["outputNamespace"].Draw(new GUIContent("Namespace")); project.Children["outputAssembly"].Draw(new GUIContent("Game assembly")); projectTree.End();
             var renames = NotificationCompiler.Renames(settings);
             if (renames.Count > 0) {
                 EditorGUILayout.LabelField("Changed keys", string.Join(", ", renames.Select(x => x.From + " → " + x.To)), EditorStyles.wordWrappedLabel);
@@ -100,11 +100,15 @@ namespace RiseOn.Notification.Editor {
                 }
             }
             var root = dataTree.Begin(settings.data);
-            using (var section = Section.Foldout("RiseOn.Notification.Schedule", "Schedule", "Rules build the background plan after the minimum foreground session. Empty means SDK reminders only.", buttons: 1, padded: false, onFold: (open, alt) => { if (alt) Section.SetExpandedRecursively(root.Children["rules"], open); })) {
-                if (section.Button(0, SdfIconType.Plus, "Add a schedule rule")) Run(() => { Undo.RecordObject(settings.data, "Add notification rule"); settings.data.rules.Add(new()); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); });
+            root.Children["minimumSessionDuration"].Draw(new GUIContent("Min session (s)", "Minimum foreground duration before submitting the whole plan. Time spent in the background does not count."));
+            using (var section = Section.Foldout("RiseOn.Notification.Schedule", "Schedule", "Rules build the background plan after the minimum foreground session. Empty means SDK reminders only.", buttons: 1, padded: false, showArrow: settings.data.rules.Count > 0, onFold: (open, alt) => {
+                if (!alt) return;
+                foreach (var rule in settings.data.rules) SessionState.SetBool(RuleSection(rule), open);
+                Section.SetExpandedRecursively(root.Children["rules"], open);
+            })) {
+                if (section.Button(0, SdfIconType.Plus, "Add a schedule rule")) Run(() => { Undo.RecordObject(settings.data, "Add notification rule"); var rule = new NotificationRule(); settings.data.rules.Add(rule); SessionState.SetBool("RiseOn.Notification.Schedule", true); SessionState.SetBool(RuleSection(rule), true); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); });
                 if (section.Open) {
-                    root.Children["minimumSessionDuration"].Draw(new GUIContent("Min session (s)", "Minimum foreground duration before submitting the whole plan. Time spent in the background does not count."));
-                    schedule.Draw(settings.data.rules.Count, index => root.Children["rules"].Children[index].Draw(null), "Add a rule or use SDK reminders.",
+                    schedule.Draw(settings.data.rules.Count, index => DrawRule(settings.data.rules[index], root.Children["rules"].Children[index]), "Add a rule or use SDK reminders.",
                         (from, to) => Run(() => { Undo.RecordObject(settings.data, "Reorder notification rules"); var item = settings.data.rules[from]; settings.data.rules.RemoveAt(from); settings.data.rules.Insert(to, item); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }),
                         index => Run(() => { Undo.RecordObject(settings.data, "Remove notification rule"); settings.data.rules.RemoveAt(index); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }));
                 }
@@ -131,12 +135,25 @@ namespace RiseOn.Notification.Editor {
             }
             static void DrawDefinition(NotificationProjectSettings settings, int index) {
                 var item = settings.data.definitions[index]; if (item == null) { EditorGUILayout.LabelField("Missing definition asset"); return; }
+                using var row = Section.NamedFoldout("RiseOn.Notification.Type." + item.guid, item.key, out var renamed, "The key names this type in generated code.", open: false, suffix: item.displayName);
+                if (renamed != null) { Undo.RecordObject(item, "Rename notification key"); item.key = renamed; EditorUtility.SetDirty(item); DeferredSave.Request(item); }
+                if (GUI.enabled && Event.current.type is EventType.ContextClick && row.Bar.Contains(Event.current.mousePosition)) {
+                    var menu = new GenericMenu();
+                    menu.AddItem(new GUIContent("Duplicate"), false, () => Run(() => settings.Add(item)));
+                    menu.ShowAsContext(); Event.current.Use();
+                }
+                if (!row.Open) return;
                 if (!definitionTrees.TryGetValue(item, out var tree)) definitionTrees[item] = tree = new SettingsTree();
-                var value = tree.Begin(item); value.Children["key"].Draw(); value.Children["displayName"].Draw(); value.Children["content"].Draw(); tree.End();
+                var value = tree.Begin(item); value.Children["displayName"].Draw(); value.Children["content"].Draw(); tree.End();
                 EditorGUILayout.LabelField("Scheduling", settings.data.rules.Any(x => x.type == item) ? "Rules; SDK reminder may also coexist" : "SDK reminder only until a rule is added", EditorStyles.wordWrappedLabel);
-                if (GUILayout.Button("Duplicate type")) Run(() => settings.Add(item));
+            }
+            static void DrawRule(NotificationRule rule, InspectorProperty property) {
+                var title = (rule.type == null ? "No type" : rule.type.key) + ": " + ObjectNames.NicifyVariableName(rule.kind.ToString());
+                using var row = Section.Foldout(RuleSection(rule), title, "One schedule rule.", open: false, listItem: true);
+                if (row.Open) foreach (var child in property.Children) child.Draw();
             }
         }
+        private static string RuleSection(NotificationRule rule) { return "RiseOn.Notification.Rule." + rule.id; }
         private static void DrawIcons() {
             var data = NotificationSetup.Read();
             try {

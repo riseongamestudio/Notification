@@ -58,18 +58,20 @@ namespace RiseOn.Notification.Cloud {
         private readonly TaskCompletionSource<bool?> choice = new();
         private PanelSettings panel;
         private UIDocument document;
-        private Button accept, decline;
+        private PanelRenderer customRenderer;
         internal Task<bool?> Choice => choice.Task;
 
         internal static PushConsentDialog Show(PushType type) {
+            var view = type.customConsentView;
+            if (view != null && view.MissingReferences() is { Length: > 0 } missing)
+                throw new InvalidOperationException("Assign " + missing + " on the Custom Consent View.");
             GameObject root = null;
             try {
-                root = type.viewPrefab == null
-                    ? new GameObject("RiseOn push consent", typeof(UIDocument))
-                    : Instantiate(type.viewPrefab);
+                root = view == null ? new GameObject("RiseOn push consent", typeof(UIDocument)) : Instantiate(view).gameObject;
                 DontDestroyOnLoad(root);
                 var dialog = root.AddComponent<PushConsentDialog>();
-                dialog.Attach(type);
+                if (view == null) dialog.Build(type);
+                else dialog.Bind(root.GetComponent<PushConsentView>(), type);
                 return dialog;
             } catch {
                 if (root != null) Destroy(root);
@@ -77,37 +79,36 @@ namespace RiseOn.Notification.Cloud {
             }
         }
 
-        private void Attach(PushType type) {
-            document = GetComponent<UIDocument>();
-            if (document == null) throw new InvalidOperationException("The push consent view prefab needs a root UIDocument.");
+        private void Bind(PushConsentView view, PushType type) {
+            customRenderer = view.GetComponent<PanelRenderer>();
+            panel = CreatePanel(customRenderer.panelSettings, type.sortingOrder);
+            customRenderer.panelSettings = panel;
+            customRenderer.RegisterUIReloadCallback(Theme);
+            view.title.RegisterReferenceResolvedCallback(label => label.text = type.consentTitle);
+            view.body.RegisterReferenceResolvedCallback(label => label.text = type.consentBody);
+            view.accept.RegisterReferenceResolvedCallback(button => Answer(button, type.accept, Accept));
+            view.decline.RegisterReferenceResolvedCallback(button => Answer(button, type.decline, Decline));
 
-            var custom = type.viewPrefab != null;
-            var theme = Resources.Load<ThemeStyleSheet>("RiseOnPushConsentTheme");
-            if (theme == null) throw new InvalidOperationException("The push consent UI theme is missing.");
-            panel = document.panelSettings != null ? Instantiate(document.panelSettings) : ScriptableObject.CreateInstance<PanelSettings>();
-            if (panel.themeStyleSheet == null) panel.themeStyleSheet = theme;
-            if (!custom) {
-                panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-                panel.referenceResolution = new Vector2Int(960, 600);
-                panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-                panel.match = 0.5f;
+            static void Theme(PanelRenderer _, VisualElement root) { root.EnableInClassList("riseon-consent-dark", IsDark()); }
+
+            // A reload resolves the reference again, possibly to the same element.
+            static void Answer(Button button, string text, Action answer) {
+                button.text = text;
+                button.clicked -= answer;
+                button.clicked += answer;
             }
-            panel.sortingOrder = type.sortingOrder;
-            document.panelSettings = panel;
-            var root = document.rootVisualElement ?? throw new InvalidOperationException("The push consent view UIDocument must be enabled.");
-            root.EnableInClassList("riseon-consent-dark", IsDark());
-            if (!custom) Build(root);
-            Find<Label>(root, "consent-title").text = type.consentTitle;
-            Find<Label>(root, "consent-body").text = type.consentBody;
-            accept = Find<Button>(root, "consent-accept");
-            decline = Find<Button>(root, "consent-decline");
-            accept.text = type.accept;
-            decline.text = type.decline;
-            accept.clicked += Accept;
-            decline.clicked += Decline;
         }
 
-        private static void Build(VisualElement root) {
+        private void Build(PushType type) {
+            document = GetComponent<UIDocument>();
+            panel = CreatePanel(document.panelSettings, type.sortingOrder);
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(960, 600);
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.match = 0.5f;
+            document.panelSettings = panel;
+            var root = document.rootVisualElement ?? throw new InvalidOperationException("The push consent UIDocument must be enabled.");
+            root.EnableInClassList("riseon-consent-dark", IsDark());
             var style = Resources.Load<StyleSheet>("RiseOnPushConsent");
             if (style == null) throw new InvalidOperationException("The push consent stylesheet is missing.");
             root.styleSheets.Add(style);
@@ -117,18 +118,25 @@ namespace RiseOn.Notification.Cloud {
             card.AddToClassList("riseon-consent-card");
             var buttons = new VisualElement();
             buttons.AddToClassList("riseon-consent-buttons");
-            card.Add(new Label { name = "consent-title" });
+            card.Add(new Label(type.consentTitle) { name = "consent-title" });
             var scroll = new ScrollView();
-            scroll.Add(new Label { name = "consent-body" });
+            scroll.Add(new Label(type.consentBody) { name = "consent-body" });
             card.Add(scroll);
-            buttons.Add(new Button { name = "consent-decline" });
-            buttons.Add(new Button { name = "consent-accept" });
+            buttons.Add(new Button(Decline) { name = "consent-decline", text = type.decline });
+            buttons.Add(new Button(Accept) { name = "consent-accept", text = type.accept });
             card.Add(buttons);
             overlay.Add(card);
             root.Add(overlay);
         }
 
-        private static T Find<T>(VisualElement root, string name) where T : VisualElement { return root.Q<T>(name) ?? throw new InvalidOperationException("The push consent view is missing " + name + "."); }
+        private static PanelSettings CreatePanel(PanelSettings source, int sortingOrder) {
+            var theme = Resources.Load<ThemeStyleSheet>("RiseOnPushConsentTheme");
+            if (theme == null) throw new InvalidOperationException("The push consent UI theme is missing.");
+            var panel = source != null ? Instantiate(source) : ScriptableObject.CreateInstance<PanelSettings>();
+            if (panel.themeStyleSheet == null) panel.themeStyleSheet = theme;
+            panel.sortingOrder = sortingOrder;
+            return panel;
+        }
 
         private static bool IsDark() {
 #if UNITY_EDITOR
@@ -156,13 +164,12 @@ namespace RiseOn.Notification.Cloud {
 
         internal void Close(bool? result) {
             if (document != null) document.enabled = false;
+            if (customRenderer != null) customRenderer.enabled = false;
             choice.TrySetResult(result);
             Destroy(gameObject);
         }
 
         private void OnDestroy() {
-            if (accept != null) accept.clicked -= Accept;
-            if (decline != null) decline.clicked -= Decline;
             choice.TrySetResult(null);
             if (panel != null) Destroy(panel);
         }

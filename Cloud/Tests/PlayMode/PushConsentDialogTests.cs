@@ -6,6 +6,16 @@ using UnityEngine.UIElements;
 
 namespace RiseOn.Notification.Cloud.PlayTests {
     public sealed class PushConsentDialogTests {
+        [Test]
+        public void CustomViewWithoutReferencesIsRefused() {
+            var view = new GameObject("Consent view").AddComponent<PushConsentView>();
+            try {
+                var type = new PushType { customConsentView = view };
+                var error = Assert.Throws<System.InvalidOperationException>(() => PushConsentDialog.Show(type));
+                Assert.That(error.Message, Does.Contain("Title, Body, Accept, Decline"));
+            } finally { Object.DestroyImmediate(view.gameObject); }
+        }
+
         [UnityTest]
         public IEnumerator DialogUsesConfiguredCopyAndWaitsForAnExplicitChoice() {
             var type = new PushType();

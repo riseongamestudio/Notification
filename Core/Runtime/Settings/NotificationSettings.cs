@@ -24,11 +24,11 @@ namespace RiseOn.Notification {
         [SerializeField, HideInInspector] internal string id = Guid.NewGuid().ToString("N");
         [SerializeField] internal NotificationDefinition type;
         [SerializeField] internal NotificationRuleKind kind;
-        [SerializeField, Indent, ShowIf("@kind == NotificationRuleKind.Duration"), SectionList(Item = "offset"), LabelText("After (hours)")] internal List<double> hours = new();
-        [SerializeField, Indent, ShowIf("@kind == NotificationRuleKind.CalendarDay"), MinValue(0)] internal int days;
-        [SerializeField, Indent, HideIf("@kind == NotificationRuleKind.Duration"), SectionList(Item = "time"), LabelText("Time slots")] internal List<int> slotMinutes = new();
-        [SerializeField, Indent, ShowIf("@kind == NotificationRuleKind.DailySlots"), MinValue(1)] internal int count = 1;
-        [SerializeField, Indent, ShowIf("@kind == NotificationRuleKind.DailySlots"), MinValue(0), LabelText("Min lead (h)")] internal double minimumLeadHours;
+        [SerializeField, ShowIf("@kind == NotificationRuleKind.Duration"), SectionList(Item = "offset"), LabelText("After (hours)")] internal List<double> hours = new();
+        [SerializeField, ShowIf("@kind == NotificationRuleKind.CalendarDay"), MinValue(0)] internal int days;
+        [SerializeField, HideIf("@kind == NotificationRuleKind.Duration"), SectionList(Item = "time"), LabelText("Time slots")] internal List<int> slotMinutes = new();
+        [SerializeField, ShowIf("@kind == NotificationRuleKind.DailySlots"), MinValue(1)] internal int count = 1;
+        [SerializeField, ShowIf("@kind == NotificationRuleKind.DailySlots"), MinValue(0), LabelText("Min lead (h)")] internal double minimumLeadHours;
         [SerializeReference, LabelText("Condition"), Tooltip("Optional. Empty means unconditional. Evaluated once per rule when the app goes to the background, never by this settings page.")] internal IProposition condition;
         [SerializeReference, LabelText("Target condition"), Tooltip("Optional pure synchronous predicate. Evaluated per resolved target before content, never by this settings page. False excludes only that candidate, without backfill.")] internal INotificationTargetCondition targetCondition;
         internal IEnumerable<DateTimeOffset> Resolve(DateTimeOffset anchor, TimeZoneInfo zone) {

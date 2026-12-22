@@ -44,6 +44,14 @@ Cloud owns FCM registration, push-topic synchronization, payload authoring, and 
 
 Use `NotificationCloudSdk.SetEnabled` for per-type switches and `NotificationCloudSdk.RequestConsentAsync` for content that requires explicit consent. Keep generated files under source control and regenerate them through the editor settings page.
 
+## Consent prompt
+
+A type with explicit consent shows the built-in prompt. To show your own, select a prefab in the type's **Custom Consent View**:
+
+- Its root has a `PanelRenderer` (with your UXML) and `PushConsentView`.
+- Assign `PushConsentView`'s **Title** and **Body** to a `Label` and **Accept** and **Decline** to a `Button` of that UXML. A missing reference is a setup error that stops the build.
+- The pack fills the four texts, takes the answer from the two buttons and destroys the instance. In dark mode the root element has the `riseon-consent-dark` class.
+
 ## Headless authoring
 
 Core 8.0.21 exposes the same project-owned Cloud setup through typed actions. They are offline and never contact Firebase, inspect credentials, send a push, or access a device:

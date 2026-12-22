@@ -20,7 +20,7 @@ namespace RiseOn.Notification.Cloud {
         [SerializeField, TextArea] internal string consentBody;
         [SerializeField] internal string accept;
         [SerializeField] internal string decline;
-        [SerializeField] internal GameObject viewPrefab;
+        [SerializeField] internal PushConsentView customConsentView;
         [SerializeField] internal int sortingOrder = 16000;
 
         internal bool HasDialogCopy => !string.IsNullOrWhiteSpace(consentTitle) && !string.IsNullOrWhiteSpace(consentBody) &&
