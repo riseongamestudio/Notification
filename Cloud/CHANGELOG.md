@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- A failure while reading the Android push intent is logged in full.
+
 ## [3.0.10] - 2026-12-20
 
 ### Fixed

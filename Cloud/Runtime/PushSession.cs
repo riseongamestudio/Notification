@@ -118,7 +118,7 @@ namespace RiseOn.Notification.Cloud {
         private void CaptureAndroidIntent() {
             if (!android) return;
             try { transport.CaptureAndroidIntent(); }
-            catch (Exception error) { UnityEngine.Debug.LogWarning("Cannot read Android push intent (" + error.GetType().Name + ")."); }
+            catch (Exception error) { UnityEngine.Debug.LogException(error); }
         }
 
         internal Task QueueSync(bool failFast = false) {
