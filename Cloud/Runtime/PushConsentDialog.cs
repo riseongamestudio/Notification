@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,18 +12,33 @@ namespace RiseOn.Notification.Cloud {
         private static readonly Dictionary<string, PushConsentDialog> consentDialogs = new();
         private static readonly Dictionary<string, Task<bool>> consentRequests = new();
 
-        /// <summary>Shows the configured consent prompt once per copy version. Dismissal leaves the choice open.</summary>
-        public static Task<bool> RequestConsent(PushTypeKey key) {
-            var session = Current;
-            var type = session.Type(key);
-            if (!type.requiresConsent) throw new ArgumentException("This type does not require consent.", nameof(key));
-            if (session.State.ConsentChoice(type) is { } prior) return Task.FromResult(prior);
-            if (consentRequests.TryGetValue(type.id, out var request)) return request;
-            if (consentRequests.Count is not 0) throw new InvalidOperationException("Wait for the open consent prompt to close.");
-            if (!type.HasDialogCopy) throw new InvalidOperationException("Configure the consent title, body and buttons for this type.");
-            var dialog = PushConsentDialog.Show(type);
-            consentDialogs.Add(type.id, dialog);
-            return consentRequests[type.id] = RecordChoice(session, type, dialog);
+        /// <summary>Waits for Boot, then shows the configured consent prompt once per copy version. Dismissal leaves the choice open.<br/>
+        /// False when push is not running. Canceling ends only this wait: an open prompt stays and records the choice.</summary>
+        public static async UniTask<bool> RequestConsentAsync(PushTypeKey key, CancellationToken token = default) {
+            CheckThread(); token.ThrowIfCancellationRequested();
+            if (session == null) {
+                // Boot throws when it is not part of the running startup; that is reported like any boot that did not succeed.
+                try { await Boot.WhenReady(token); } catch (InvalidOperationException) { }
+                if (session == null) {
+                    Debug.LogWarning("Notification Cloud is not running; the consent choice stays open.");
+                    return false;
+                }
+            }
+            return await Ask(key).AsUniTask().AttachExternalCancellation(token);
+
+            // The prompt and its answer are shared by every caller and outlive a canceled wait.
+            static Task<bool> Ask(PushTypeKey key) {
+                var session = Current;
+                var type = session.Type(key);
+                if (!type.requiresConsent) throw new ArgumentException("This type does not require consent.", nameof(key));
+                if (session.State.ConsentChoice(type) is { } prior) return Task.FromResult(prior);
+                if (consentRequests.TryGetValue(type.id, out var request)) return request;
+                if (consentRequests.Count is not 0) throw new InvalidOperationException("Wait for the open consent prompt to close.");
+                if (!type.HasDialogCopy) throw new InvalidOperationException("Configure the consent title, body and buttons for this type.");
+                var dialog = PushConsentDialog.Show(type);
+                consentDialogs.Add(type.id, dialog);
+                return consentRequests[type.id] = RecordChoice(session, type, dialog);
+            }
 
             static async Task<bool> RecordChoice(PushSession session, PushType type, PushConsentDialog dialog) {
                 var version = type.copyVersion;

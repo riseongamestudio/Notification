@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
+- **Breaking:** `NotificationResult` -> `Result<NotificationCode>` and `NotificationOutcome` -> `NotificationCode`; test `IsSuccess`, read `Error.Exception`.
+- **Breaking:** `NotificationSnapshot.Results` holds `NotificationRecord` (`Operation`, `Source`, `Result`).
+- **Breaking:** `RequestPermission()` -> `UniTask<NotificationPermissionState> RequestPermissionAsync(token)`, which waits for Boot; `NotificationPermissionResult` -> `NotificationPermissionState`.
+- `NotificationSdk.IsReady` says whether Boot succeeded.
 - No App Open ad follows the permission prompt or the notification settings.
 - The menu opens Notification directly without the Cloud pack.
 - The link to Bootstrap is the shared one, in the same place on every settings page.

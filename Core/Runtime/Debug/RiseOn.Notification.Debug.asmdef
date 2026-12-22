@@ -2,6 +2,8 @@
   "name": "RiseOn.Notification.Debug",
   "rootNamespace": "RiseOn.Notification.Debug",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Notification",
     "RiseOn.Debug",
     "RiseOn.Debug.Tools"

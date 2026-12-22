@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using RiseOn.Bootstrap;
+using RiseOn.Core;
 using UnityEngine;
 namespace RiseOn.Notification {
     public static class NotificationSdk {
@@ -19,23 +20,38 @@ namespace RiseOn.Notification {
             remove { CheckThread(); waiting -= value; session?.Unsubscribe(value); }
         }
         private static NotificationSession Current { get { CheckThread(); return session is { Ready: true } ? session : throw new InvalidOperationException("Await NotificationSdk.Boot.WhenReady() and check its outcome first."); } }
-        public static event Action<NotificationPermissionResult> PermissionObserved;
-        internal static void NotifyPermissionObserved(NotificationPermissionResult result) {
+        public static event Action<NotificationPermissionState> PermissionObserved;
+        internal static void NotifyPermissionObserved(NotificationPermissionState result) {
             if (PermissionObserved == null) return;
-            foreach (Action<NotificationPermissionResult> handler in PermissionObserved.GetInvocationList()) {
+            foreach (Action<NotificationPermissionState> handler in PermissionObserved.GetInvocationList()) {
                 try { handler(result); } catch (Exception error) { UnityEngine.Debug.LogException(error); }
             }
         }
-        public static Task<NotificationPermissionResult> RequestPermission() { return Current.RequestPermission(); }
-        public static NotificationPermissionResult RefreshPermission() { return Current.RefreshPermission(); }
-        public static NotificationResult OpenSettings() { return Current.OpenSettings(); }
+        /// <summary>Whether Boot succeeded and the other members can be called.</summary>
+        public static bool IsReady => session is { Ready: true };
+        /// <summary>Waits for Boot, then asks the player. When Boot did not succeed, the state is Unknown and carries the reason.<br/>
+        /// Canceling ends only this wait: an open prompt stays.</summary>
+        public static async UniTask<NotificationPermissionState> RequestPermissionAsync(CancellationToken token = default) {
+            CheckThread(); token.ThrowIfCancellationRequested();
+            if (!IsReady) {
+                // Boot throws when it is not part of the running startup; that is reported like any boot that did not succeed.
+                try { await Boot.WhenReady(token); } catch (InvalidOperationException) { }
+                if (!IsReady) {
+                    var reason = NotificationSettings.Current == null ? "Notification is not configured. Open Project Settings > RiseOn > Notification." : "Notification Boot did not succeed.";
+                    return new(NotificationPermission.Unknown, "Not ready", error: new InvalidOperationException(reason));
+                }
+            }
+            return await session.RequestPermission().AsUniTask().AttachExternalCancellation(token);
+        }
+        public static NotificationPermissionState RefreshPermission() { return Current.RefreshPermission(); }
+        public static Result<NotificationCode> OpenSettings() { return Current.OpenSettings(); }
         public static bool GetEnabled(NotificationType type) { return Current.GetEnabled(type); }
-        public static NotificationResult SetEnabled(NotificationType type, bool enabled) { return session is { Ready: true } ? Current.SetEnabled(type, enabled) : NotReady("Set enabled"); }
-        public static NotificationResult SetReminder(NotificationType type, NotificationWhen when, NotificationContent contentOverride = null, DateTimeOffset? expiresAt = null) { return session is { Ready: true } ? Current.SetReminder(type, when, contentOverride, expiresAt) : NotReady("Set reminder"); }
-        public static NotificationResult RemoveReminder(NotificationType type) { return session is { Ready: true } ? Current.RemoveReminder(type) : NotReady("Remove reminder"); }
-        public static NotificationResult ClearDelivered(NotificationType type) { return session is { Ready: true } ? Current.ClearDelivered(type) : NotReady("Clear delivered"); }
-        public static NotificationResult ClearAllDelivered() { return session is { Ready: true } ? Current.ClearDelivered(null) : NotReady("Clear all owned delivered"); }
-        private static NotificationResult NotReady(string operation) { CheckThread(); return new(NotificationSettings.Current == null ? NotificationOutcome.NotConfigured : NotificationOutcome.NotReady, operation); }
+        public static Result<NotificationCode> SetEnabled(NotificationType type, bool enabled) { return session is { Ready: true } ? Current.SetEnabled(type, enabled) : NotReady(nameof(SetEnabled)); }
+        public static Result<NotificationCode> SetReminder(NotificationType type, NotificationWhen when, NotificationContent contentOverride = null, DateTimeOffset? expiresAt = null) { return session is { Ready: true } ? Current.SetReminder(type, when, contentOverride, expiresAt) : NotReady(nameof(SetReminder)); }
+        public static Result<NotificationCode> RemoveReminder(NotificationType type) { return session is { Ready: true } ? Current.RemoveReminder(type) : NotReady(nameof(RemoveReminder)); }
+        public static Result<NotificationCode> ClearDelivered(NotificationType type) { return session is { Ready: true } ? Current.ClearDelivered(type) : NotReady(nameof(ClearDelivered)); }
+        public static Result<NotificationCode> ClearAllDelivered() { return session is { Ready: true } ? Current.ClearDelivered(null) : NotReady(nameof(ClearAllDelivered)); }
+        private static Result<NotificationCode> NotReady(string operation) { CheckThread(); return NotificationResults.Of(NotificationSettings.Current == null ? NotificationCode.NotConfigured : NotificationCode.NotReady, operation); }
         internal static async Task Initialize(CancellationToken token) {
             CheckThread(); token.ThrowIfCancellationRequested();
             if (session != null) throw new InvalidOperationException("Notification has already initialized this session.");

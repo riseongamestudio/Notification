@@ -2,6 +2,7 @@
   "name": "RiseOn.Notification.Tests",
   "rootNamespace": "RiseOn.Notification.Tests",
   "references": [
+    "RiseOn.Core",
     "RiseOn.Notification",
     "RiseOn.Notification.Editor",
     "RiseOn.Proposition",

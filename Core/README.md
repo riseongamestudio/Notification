@@ -50,7 +50,7 @@ Notification owns local reminder scheduling, durable reminder state, permission 
 3. Select the game assembly and apply definitions and generated code.
 4. Configure the Android small icon and apply the local notification setup.
 5. Add `NotificationSdk.Boot` to the Bootstrap profile after game state is loaded.
-6. Request permission from a player action with `NotificationSdk.RequestPermission()`.
+6. Request permission from a player action with `NotificationSdk.RequestPermissionAsync()`.
 
 Rules must be deterministic and side-effect free. Target conditions read already-loaded game state and must not start asynchronous work. Keep generated catalogs and settings under source control.
 

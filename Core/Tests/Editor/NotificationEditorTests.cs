@@ -144,7 +144,7 @@ namespace RiseOn.Notification.Tests {
                 Assert.That(NotificationSdk.Boot.CreateDefaults(), Is.Not.Null);
                 Assert.That(NotificationSdk.Snapshot, Is.Null);
                 Assert.That(NotificationSettings.Current, Is.Null);
-                Assert.That(NotificationSdk.ClearAllDelivered().Outcome, Is.EqualTo(NotificationOutcome.NotConfigured));
+                Assert.That(NotificationSdk.ClearAllDelivered().Code, Is.EqualTo(NotificationCode.NotConfigured));
             } finally { Assert.That(AssetDatabase.MoveAsset(held, NotificationCompiler.Catalog), Is.Empty); }
         }
         [TestCase(true)] [TestCase(false)]
@@ -349,11 +349,11 @@ namespace RiseOn.Notification.Tests {
         [Test] public void PlayInspectionUsesSnapshotCapabilitiesContentPreferencesAndUnknownOpenStatus() {
             var settings = NotificationProjectSettings.Find(); var type = settings.data.definitions[0].Type; var missing = Guid.NewGuid().ToString("N");
             var content = new NotificationContent("Observed title", "Observed body", "vi-VN");
-            var snapshot = new NotificationSnapshot(true, NotificationSource.Simulation, new NotificationPermissionResult(NotificationPermission.Allowed, "Authorized", false, true, false),
+            var snapshot = new NotificationSnapshot(true, NotificationSource.Simulation, new NotificationPermissionState(NotificationPermission.Allowed, "Authorized", false, true, false),
                 new[] { new NotificationReminderSnapshot(new Desired { type = type.Id, at = 1000, hasOverride = true, content = content }) },
                 new[] { new NotificationOccurrenceSnapshot(new Occurrence { type = type.Id, id = "observed-id", native = "-1", at = 1000, pending = true, requested = true, content = content }) },
                 new[] { new NotificationOpenContext(missing, "unknown-open", "-2", NotificationSource.Simulation, 1000, NotificationOpenStatus.UnknownDefinition) },
-                Array.Empty<NotificationRuleObservation>(), new[] { new NotificationResult(NotificationOutcome.Unchanged, "ObservedPending", source: "observed-id"), new NotificationResult(NotificationOutcome.Failed, "Persist Dispatched", new IOException("persist failed")) }, 2,
+                Array.Empty<NotificationRuleObservation>(), new[] { new NotificationRecord(NotificationResults.Of(NotificationCode.Unchanged, "ObservedPending"), "ObservedPending", "observed-id"), new NotificationRecord(NotificationResults.Of(NotificationCode.Failed, "Persist Dispatched", new IOException("persist failed")), "Persist Dispatched") }, 2,
                 new System.Collections.Generic.Dictionary<NotificationType, bool> { [type] = false });
             var rows = NotificationSettingsProvider.InspectionRows(settings, snapshot).ToArray();
             Assert.That(rows.Single(x => x.Label is "Channel allowed").Value, Is.EqualTo("False"));

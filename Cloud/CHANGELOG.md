@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
+- **Breaking:** `Task<bool> RequestConsent(key)` -> `UniTask<bool> RequestConsentAsync(key, token)`, which waits for Boot and returns false when push is not running.
+- `NotificationCloudSdk.IsReady` says whether push started.
 - A failure while reading the Android push intent is logged in full.
 - The link to Bootstrap is the shared one, in the same place on every settings page.
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using RiseOn.Core;
 using RiseOn.Debug;
 namespace RiseOn.Notification {
     internal static partial class NotificationCommands {
@@ -22,7 +23,7 @@ namespace RiseOn.Notification {
             return DebugResult.Success(string.Join("\n", lines));
         }
         [DebugAction("Request permission", Category = "Notification", Availability = nameof(Available))]
-        private static async Task<DebugResult> RequestPermission() { var result = await NotificationSdk.RequestPermission(); return result.Error == null ? DebugResult.Success(result.NativeStatus) : DebugResult.Failed(result.Error.ToString()); }
+        private static async Task<DebugResult> RequestPermission() { var result = await NotificationSdk.RequestPermissionAsync(); return result.Error == null ? DebugResult.Success(result.NativeStatus) : DebugResult.Failed(result.Error.ToString()); }
         [DebugAction("Open settings", Category = "Notification", Availability = nameof(Available))]
         private static DebugResult OpenSettings() { return Result(NotificationSdk.OpenSettings()); }
         [DebugAction("Schedule test notification", Category = "Notification", Availability = nameof(HasTypes), Confirmation = "This replaces the selected type's desired reminder. It is submitted only after the app goes to the background, with production permission and preference gates.")]
@@ -31,8 +32,8 @@ namespace RiseOn.Notification {
         private static DebugResult Remove([DebugParameter(Choices = nameof(Types))] int type) { return Result(NotificationSdk.RemoveReminder(Type(type))); }
         [DebugAction("Clear delivered", Category = "Notification", Availability = nameof(HasTypes), Confirmation = "Clear delivered notifications belonging to the selected type. Other sources and desired reminders remain.")]
         private static DebugResult ClearDelivered([DebugParameter(Choices = nameof(Types))] int type) { return Result(NotificationSdk.ClearDelivered(Type(type))); }
-        private static DebugResult Result(NotificationResult result) {
-            return result.Outcome is NotificationOutcome.Stored or NotificationOutcome.Removed or NotificationOutcome.Unchanged or NotificationOutcome.Requested or NotificationOutcome.Simulated ? DebugResult.Success(result + "; Stored does not mean OS delivery.") : DebugResult.Failed(result.ToString());
+        private static DebugResult Result(Result<NotificationCode> result) {
+            return result.IsSuccess ? DebugResult.Success(result + "; Stored does not mean OS delivery.") : DebugResult.Failed(result.ToString());
         }
     }
 }

@@ -68,7 +68,7 @@ namespace RiseOn.Notification.Cloud.Tests {
             }
 
             static PushSession Session(PushSettings settings, string state) { return new(settings, new PushInstallation(state), (_, _) => { },
-                () => new NotificationPermissionResult(NotificationPermission.Allowed, "test"), null, false, "1.2.3"); }
+                () => new NotificationPermissionState(NotificationPermission.Allowed, "test"), null, false, "1.2.3"); }
         }
 
         [Test]

@@ -10,7 +10,7 @@ namespace RiseOn.Notification.Cloud {
         private readonly CancellationTokenSource lifetime = new();
         private readonly PushInstallation installation;
         private readonly Action<PushMessage, bool> receive;
-        private readonly Func<NotificationPermissionResult> readPermission;
+        private readonly Func<NotificationPermissionState> readPermission;
         private readonly Func<string, bool?> readChannel;
         private readonly bool android;
         private readonly Func<CancellationToken, Task> register;
@@ -35,7 +35,7 @@ namespace RiseOn.Notification.Cloud {
                 NotificationAndroidChannels.ReadAllowed, Application.platform is RuntimePlatform.Android, Application.version) { }
 
         internal PushSession(PushSettings settings, PushInstallation installation, Action<PushMessage, bool> receive,
-            Func<NotificationPermissionResult> readPermission, Func<string, bool?> readChannel, bool android, string version,
+            Func<NotificationPermissionState> readPermission, Func<string, bool?> readChannel, bool android, string version,
             Func<CancellationToken, Task> register = null, Func<TimeSpan, CancellationToken, Task> retryDelay = null) {
             Settings = settings;
             this.receive = receive;
@@ -110,7 +110,7 @@ namespace RiseOn.Notification.Cloud {
             _ = QueueSync();
         }
 
-        private void Observe(NotificationPermissionResult result) {
+        private void Observe(NotificationPermissionState result) {
             CaptureAndroidIntent();
             _ = QueueSync();
         }

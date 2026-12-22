@@ -6,7 +6,7 @@ namespace RiseOn.Notification {
     internal sealed class NotificationSimulation : INotificationBackend {
         private readonly NotificationHost host;
         private NotificationSettings settings;
-        private Task<NotificationPermissionResult> request;
+        private Task<NotificationPermissionState> request;
         internal NotificationSimulation(NotificationHost host) { this.host = host; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Register() { NotificationPlatform.editor = host => new NotificationSimulation(host); }
@@ -16,13 +16,13 @@ namespace RiseOn.Notification {
         internal NotificationPermission permission = NotificationPermission.NotDetermined;
         public NotificationSource Source => NotificationSource.Simulation;
         public void Initialize(NotificationSettings settings) { this.settings = settings; }
-        public NotificationPermissionResult ReadPermission() { return new(permission, "Simulation: " + permission, true); }
-        public Task<NotificationPermissionResult> Request() {
+        public NotificationPermissionState ReadPermission() { return new(permission, "Simulation: " + permission, true); }
+        public Task<NotificationPermissionState> Request() {
             if (request is { IsCompleted: false }) return request;
             if (permission is not NotificationPermission.NotDetermined) return Task.FromResult(ReadPermission());
             return request = RequestDialog(this);
 
-            static async Task<NotificationPermissionResult> RequestDialog(NotificationSimulation context) {
+            static async Task<NotificationPermissionState> RequestDialog(NotificationSimulation context) {
                 var choice = await NotificationPermissionDialog.Show(context.host, context.settings.editorPermissionSortingOrder);
                 if (choice.HasValue) context.permission = choice.Value ? NotificationPermission.Allowed : NotificationPermission.Denied;
                 return new(context.permission, choice.HasValue ? "Simulation: " + context.permission : "Simulation dismissed: " + context.permission, true);

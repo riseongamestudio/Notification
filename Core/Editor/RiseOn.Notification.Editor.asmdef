@@ -2,6 +2,8 @@
   "name": "RiseOn.Notification.Editor",
   "rootNamespace": "RiseOn.Notification.Editor",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Bootstrap.Editor",
     "RiseOn.Notification",
     "RiseOn.Bootstrap",

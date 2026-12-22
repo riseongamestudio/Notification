@@ -123,7 +123,7 @@ namespace RiseOn.Notification.Editor {
             if (string.IsNullOrEmpty(asmdef) || !asmdef.StartsWith("Assets/", StringComparison.Ordinal)) throw new InvalidOperationException("Choose a game assembly defined under Assets.");
             return GeneratedOutput;
         }
-        internal static string BuildCode(NotificationProjectSettings settings) { return NotificationCode.Build(settings.outputNamespace, Hash(settings), settings.data.definitions.Select(x => (x.guid, x.key))); }
+        internal static string BuildCode(NotificationProjectSettings settings) { return Generation.NotificationCode.Build(settings.outputNamespace, Hash(settings), settings.data.definitions.Select(x => (x.guid, x.key))); }
         internal static string BuildInput(NotificationProjectSettings settings) {
             return "V|1\nH|" + Hash(settings) + "\nA|" + settings.outputAssembly + "\nN|" + settings.outputNamespace + "\nO|" + OutputPath(settings) + "\n" + string.Join("\n", settings.data.definitions.OrderBy(x => x.guid, StringComparer.Ordinal).Select(x => "T|" + x.guid + "|" + x.key));
         }
@@ -160,7 +160,7 @@ namespace RiseOn.Notification.Editor {
                 .Select(pair => $"{pair.Value} -> {current[pair.Key]}").ToArray();
             var removals = written.Where(pair => !current.ContainsKey(pair.Key)).Select(pair => pair.Value).ToArray();
             if (renames.Length is 0 && removals.Length is 0) {
-                if (Directory.Exists(baseline.Output) || File.Exists(baseline.Output) && File.ReadAllText(baseline.Output).Replace("\r\n", "\n") != NotificationCode.Build(baseline.Namespace, baseline.Hash, written.Select(pair => (pair.Key, pair.Value))))
+                if (Directory.Exists(baseline.Output) || File.Exists(baseline.Output) && File.ReadAllText(baseline.Output).Replace("\r\n", "\n") != Generation.NotificationCode.Build(baseline.Namespace, baseline.Hash, written.Select(pair => (pair.Key, pair.Value))))
                     return "Notification generated source contains unowned edits. Restore the generated source through the editor before applying headlessly.";
                 var catalog = AssetDatabase.LoadAssetAtPath<NotificationSettings>(Catalog);
                 if ((File.Exists(Catalog) || File.Exists(Catalog + ".meta") || Directory.Exists(Catalog)) && (catalog == null || catalog.hash != baseline.Hash))
@@ -200,7 +200,7 @@ namespace RiseOn.Notification.Editor {
                 var rows = File.ReadAllLines(Input).Select(x => x.Split('|')).ToArray();
                 previousOutput = Value(rows, "O");
                 if (previousOutput != null && previousOutput != OutputPath(settings)) {
-                    var expected = NotificationCode.Build(Value(rows, "N"), Value(rows, "H"), rows.Where(x => x.Length is 3 && x[0] is "T").Select(x => (x[1], x[2])));
+                    var expected = Generation.NotificationCode.Build(Value(rows, "N"), Value(rows, "H"), rows.Where(x => x.Length is 3 && x[0] is "T").Select(x => (x[1], x[2])));
                     if (!previousOutput.StartsWith("Assets/", StringComparison.Ordinal) || !previousOutput.EndsWith(".cs", StringComparison.Ordinal) || !File.Exists(previousOutput) || File.ReadAllText(previousOutput).Replace("\r\n", "\n") != expected) throw new InvalidOperationException("Restore the last applied generated output before moving its assembly: " + previousOutput);
                 }
             }

@@ -40,12 +40,12 @@ namespace RiseOn.Notification {
         private static RemoteNotificationResponse Remote(iOSNotification value) => new(value.Identifier, value.Title, value.Body, value.UserInfo);
         public NotificationSource Source => NotificationSource.Device;
         public void Initialize(NotificationSettings settings) { iOSNotificationCenter.GetNotificationSettings(); }
-        public NotificationPermissionResult ReadPermission() {
+        public NotificationPermissionState ReadPermission() {
             var settings = iOSNotificationCenter.GetNotificationSettings();
             return new(settings.AuthorizationStatus switch { AuthorizationStatus.NotDetermined => NotificationPermission.NotDetermined, AuthorizationStatus.Authorized => NotificationPermission.Allowed, AuthorizationStatus.Denied => NotificationPermission.Denied, AuthorizationStatus.Provisional => NotificationPermission.Provisional, AuthorizationStatus.Ephemeral => NotificationPermission.Ephemeral, _ => NotificationPermission.Unknown }, settings.AuthorizationStatus.ToString(), alert: Setting(settings.AlertSetting), sound: Setting(settings.SoundSetting), badge: Setting(settings.BadgeSetting), center: Setting(settings.NotificationCenterSetting));
             static bool? Setting(NotificationSetting value) { return value is NotificationSetting.NotSupported ? null : value is NotificationSetting.Enabled; }
         }
-        public async Task<NotificationPermissionResult> Request() {
+        public async Task<NotificationPermissionState> Request() {
             var current = ReadPermission(); if (current.Status is not NotificationPermission.NotDetermined) return current;
             using var operation = new AuthorizationRequest(AuthorizationOption.Alert | AuthorizationOption.Sound, false);
             return await host.Poll(() => !operation.IsFinished, () => {

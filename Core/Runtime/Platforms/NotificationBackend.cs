@@ -7,8 +7,8 @@ namespace RiseOn.Notification {
     internal interface INotificationBackend {
         NotificationSource Source { get; }
         void Initialize(NotificationSettings settings);
-        NotificationPermissionResult ReadPermission();
-        Task<NotificationPermissionResult> Request();
+        NotificationPermissionState ReadPermission();
+        Task<NotificationPermissionState> Request();
         Task<NativeOpen> QueryOpen();
         void Submit(Occurrence occurrence, string payload);
         void CancelPending(string id);

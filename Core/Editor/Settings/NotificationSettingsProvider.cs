@@ -7,6 +7,7 @@ using RiseOn.Core.Editor.SearchWindow;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 namespace RiseOn.Notification.Editor {
     [InitializeOnLoad]
@@ -108,9 +109,9 @@ namespace RiseOn.Notification.Editor {
                         index => Run(() => { Undo.RecordObject(settings.data, "Remove notification rule"); settings.data.rules.RemoveAt(index); EditorUtility.SetDirty(settings.data); DeferredSave.Request(settings.data); }));
                 }
             }
-            using (var section = new Section("Permission", "iOS usually asks once. Android 13+ may ask at most twice after denials, depending on OS/target. Target 32 or older may stop after one denial. Swipe-away does not change permission. RequestPermission does not guarantee a prompt; the player may open Settings.")) {
+            using (var section = new Section("Permission", "iOS usually asks once. Android 13+ may ask at most twice after denials, depending on OS/target. Target 32 or older may stop after one denial. Swipe-away does not change permission. RequestPermissionAsync does not guarantee a prompt; the player may open Settings.")) {
                 root.Children["editorPermissionSortingOrder"].Draw(new GUIContent("Editor sorting order", "Permission simulation only. Default 31600 is in the native simulation band. OS notification UI keeps its own order."));
-                root.Children["autoRequestPermissionOnAppOpen"].Draw(new GUIContent("Ask on app open", "Enabled by default. Disable for contextual game UI that calls RequestPermission after explaining the benefit. The pack performs one request operation after Boot, without blocking readiness; resume only refreshes."));
+                root.Children["autoRequestPermissionOnAppOpen"].Draw(new GUIContent("Ask on app open", "Enabled by default. Disable for contextual game UI that calls RequestPermissionAsync after explaining the benefit. The pack performs one request operation after Boot, without blocking readiness; resume only refreshes."));
             }
             using (var section = Section.Foldout("RiseOn.Notification.Android", "Android", "One stable Reminders channel. User channel choices are preserved; the pack never deletes a channel.", onFold: (open, alt) => { if (alt) { Section.SetExpandedRecursively(root.Children["channelName"], open); Section.SetExpandedRecursively(root.Children["channelDescription"], open); } })) {
                 if (section.Open) {
@@ -203,7 +204,7 @@ namespace RiseOn.Notification.Editor {
             if (snapshot == null) { EditorGUILayout.LabelField("Notification Boot has not initialized."); return; }
             foreach (var row in InspectionRows(settings, snapshot)) EditorGUILayout.LabelField(row.Label + ": " + row.Value, EditorStyles.wordWrappedLabel);
             if (!snapshot.Ready) return;
-            if (GUILayout.Button("Request permission")) Run(() => _ = NotificationSdk.RequestPermission());
+            if (GUILayout.Button("Request permission")) Run(() => NotificationSdk.RequestPermissionAsync().Forget());
             if (settings.data.definitions.Count is 0) return;
             testType = Mathf.Clamp(testType, 0, settings.data.definitions.Count - 1);
             ChoiceFieldUtility.Value(new GUIContent("Simulation type"), settings.data.definitions.Select((x, i) => (x.displayName, i)).ToArray(), testType, selected => testType = selected);

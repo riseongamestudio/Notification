@@ -20,7 +20,7 @@ namespace RiseOn.Notification {
             if (!AndroidNotificationCenter.Initialize()) throw new InvalidOperationException("Unity Android Notification initialization failed.");
             RegisterChannel(NotificationPlatform.Channel, settings.channelName, settings.channelDescription);
         }
-        public NotificationPermissionResult ReadPermission() {
+        public NotificationPermissionState ReadPermission() {
             var status = AndroidNotificationCenter.UserPermissionToPost;
             var allowed = ReadChannel(NotificationPlatform.Channel);
             return new(status switch { PermissionStatus.Allowed => NotificationPermission.Allowed, PermissionStatus.Denied => NotificationPermission.Denied, PermissionStatus.NotificationsBlockedForApp => NotificationPermission.BlockedForApp, PermissionStatus.DeniedDontAskAgain => NotificationPermission.Denied, PermissionStatus.NotRequested => NotificationPermission.NotDetermined, PermissionStatus.RequestPending => NotificationPermission.Pending, _ => NotificationPermission.Unknown }, status.ToString(), allowed);
@@ -32,7 +32,7 @@ namespace RiseOn.Notification {
             var channel = AndroidNotificationCenter.GetNotificationChannel(id);
             return channel.Id == null ? null : channel.Importance is not Importance.None;
         }
-        public async Task<NotificationPermissionResult> Request() {
+        public async Task<NotificationPermissionState> Request() {
             var current = ReadPermission(); if (current.Status is not NotificationPermission.NotDetermined) return current;
             var operation = new PermissionRequest();
             return await host.Poll(() => operation.Status is PermissionStatus.RequestPending, ReadPermission);

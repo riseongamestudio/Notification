@@ -29,6 +29,9 @@ namespace RiseOn.Notification.Cloud {
 
         private static string initialLocale;
 
+        /// <summary>Whether push started and the other members can be called.</summary>
+        public static bool IsReady => session != null && Boot.Result?.Outcome is BootOutcome.Succeeded;
+
         public static bool IsEnabled(PushTypeKey key) { return Current.State.Enabled(Current.Type(key)); }
 
         public static PushConsent GetConsent(PushTypeKey key) {
@@ -183,8 +186,13 @@ namespace RiseOn.Notification.Cloud {
         private readonly Func<CancellationToken, Task<bool>> initialize;
 
         internal PushBootStep(Func<CancellationToken, Task> waitUntilReady = null, Func<CancellationToken, Task<bool>> initialize = null) {
-            this.waitUntilReady = waitUntilReady ?? FirebaseSdk.WaitUntilReadyAsync;
+            this.waitUntilReady = waitUntilReady ?? WaitForFirebaseAsync;
             this.initialize = initialize ?? NotificationCloudSdk.InitializeAsync;
+
+            static async Task WaitForFirebaseAsync(CancellationToken token) {
+                var result = await FirebaseSdk.Boot.WhenReady(token);
+                if (result.Outcome is not BootOutcome.Succeeded) throw new InvalidOperationException("FirebaseSdk.Boot did not succeed: " + result.Outcome + ".");
+            }
         }
         internal static void Reset() => reportedUnsupported = false;
 

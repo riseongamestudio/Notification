@@ -40,9 +40,9 @@ Cloud owns FCM registration, push-topic synchronization, payload authoring, and 
 3. Apply the generated push catalog and verify the Android icon and iOS entitlements.
 4. Add `NotificationCloudSdk.Boot` to the Bootstrap profile after Consent and Firebase initialization.
 5. Set the saved locale before boot when the game already knows the player language.
-6. Request notification permission from a player action with `NotificationSdk.RequestPermission()`.
+6. Request notification permission from a player action with `NotificationSdk.RequestPermissionAsync()`.
 
-Use `NotificationCloudSdk.SetEnabled` for per-type switches and `NotificationCloudSdk.RequestConsent` for content that requires explicit consent. Keep generated files under source control and regenerate them through the editor settings page.
+Use `NotificationCloudSdk.SetEnabled` for per-type switches and `NotificationCloudSdk.RequestConsentAsync` for content that requires explicit consent. Keep generated files under source control and regenerate them through the editor settings page.
 
 ## Headless authoring
 

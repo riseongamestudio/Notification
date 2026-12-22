@@ -87,7 +87,7 @@ namespace RiseOn.Notification.Cloud.Tests {
         public async Task FailedPermissionReadRetainsTopicsAndAllowsExplicitOptOut() {
             var status = NotificationPermission.Allowed;
             Exception error = null;
-            using var session = Session(() => new NotificationPermissionResult(status, "test", error: error));
+            using var session = Session(() => new NotificationPermissionState(status, "test", error: error));
             session.Start();
             session.SetEnabled(offers, true, "v1");
             await session.QueueSync();
@@ -137,7 +137,7 @@ namespace RiseOn.Notification.Cloud.Tests {
             var waiting = new TaskCompletionSource<bool>();
             CancellationToken delayToken = default;
             using var session = new PushSession(settings, new PushInstallation(statePath), (_, _) => { },
-                () => new NotificationPermissionResult(NotificationPermission.Allowed, "test"), null, false, "1.2.3",
+                () => new NotificationPermissionState(NotificationPermission.Allowed, "test"), null, false, "1.2.3",
                 register: _ => ++attempts < 3 ? Task.FromException(new InvalidOperationException()) : Task.CompletedTask,
                 retryDelay: async (delay, token) => {
                     waits.Add(delay);
@@ -181,7 +181,7 @@ namespace RiseOn.Notification.Cloud.Tests {
             settings.types.Add(normal);
             var attempts = 0;
             using var session = new PushSession(settings, new PushInstallation(statePath), (_, _) => { },
-                () => new NotificationPermissionResult(NotificationPermission.Allowed, "test"), null, false, "1.2.3",
+                () => new NotificationPermissionState(NotificationPermission.Allowed, "test"), null, false, "1.2.3",
                 register: _ => { attempts++; return Task.FromException(new InvalidOperationException("native not ready")); });
             Exception error = null;
             try { await session.StartAsync(); }
@@ -201,7 +201,7 @@ namespace RiseOn.Notification.Cloud.Tests {
             var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             using var session = new PushSession(settings, new PushInstallation(statePath), (_, _) => { },
-                () => new NotificationPermissionResult(NotificationPermission.Allowed, "test"), null, false, "1.2.3",
+                () => new NotificationPermissionState(NotificationPermission.Allowed, "test"), null, false, "1.2.3",
                 register: token => {
                     entered.TrySetResult(true);
                     return vendorIgnoresCancellation ? pending.Task : Task.Delay(Timeout.InfiniteTimeSpan, token);
@@ -351,9 +351,9 @@ namespace RiseOn.Notification.Cloud.Tests {
             Assert.That((await step.RecoverAsync(BootAction.Retry, null, default)).Outcome, Is.EqualTo(BootOutcome.Failed));
         }
 
-        private PushSession Session(Func<NotificationPermissionResult> permission = null, Func<string, bool?> channel = null) =>
+        private PushSession Session(Func<NotificationPermissionState> permission = null, Func<string, bool?> channel = null) =>
             new(settings, new PushInstallation(statePath), (_, _) => { },
-                permission ?? (() => new NotificationPermissionResult(NotificationPermission.Allowed, "test")), channel, channel != null, "1.2.3");
+                permission ?? (() => new NotificationPermissionState(NotificationPermission.Allowed, "test")), channel, channel != null, "1.2.3");
         private static PushType Explicit(string id, string suffix) => new() { id = id, displayName = id, channelId = "game." + id, topicSuffix = suffix,
             requiresConsent = true, copyVersion = "v1" };
         private static PushMessage Message(Dictionary<string, string> data) => new(PushSource.Simulation, "test", "Title", "Body", DateTimeOffset.UtcNow, data);

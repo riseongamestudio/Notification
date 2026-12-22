@@ -48,8 +48,8 @@ namespace RiseOn.Notification.Cloud {
             await FirebaseMessaging.RegisterAsync();
             await WaitFor(() => !string.IsNullOrEmpty(Registration), token, "FCM registration callback");
 #elif UNITY_IOS && !UNITY_EDITOR
-            await FirebaseSdk.WaitUntilReadyAsync(token);
-            if (NativeFirebaseReady() is not 1) throw new InvalidOperationException("Firebase native app is not ready.");
+            await FirebaseSdk.Boot.WhenReady(token);
+            if (!FirebaseSdk.IsReady || NativeFirebaseReady() is not 1) throw new InvalidOperationException("Firebase native app is not ready.");
             EnsureDelegate("register-apns");
             RegisterApns();
             await WaitFor(() => NativeApnsReady() is not 0, token, "APNs registration");
