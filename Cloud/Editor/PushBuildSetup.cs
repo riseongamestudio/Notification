@@ -90,10 +90,6 @@ namespace RiseOn.Notification.Cloud.Editor {
             }
             catch (Exception error) { issues.Add(new("policy.invalid", error.Message, PushFix.Policy)); }
 
-            foreach (var type in settings.types?.Where(type => type is { requiresConsent: true } && type.customConsentView != null) ?? Enumerable.Empty<PushType>())
-                if (type.customConsentView.MissingReferences() is { Length: > 0 } missing)
-                    issues.Add(new("consent.view." + type.guid, $"Assign {missing} on the Custom Consent View of notification type '{type.id}'."));
-
             var local = Resources.Load<NotificationSettings>(NotificationSettings.ResourceName);
             if (local == null || local.autoRequestPermissionOnAppOpen)
                 issues.Add(new("permission.auto", "Apply local Notification settings with Automatically request permission on app open disabled.", PushFix.LocalSettings));

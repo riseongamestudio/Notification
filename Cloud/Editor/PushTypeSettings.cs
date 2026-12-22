@@ -67,9 +67,7 @@ namespace RiseOn.Notification.Cloud.Editor {
                 Field(property, "accept", "Accept text");
                 Field(property, "decline", "Decline text");
                 Field(property, "customConsentView", "Custom Consent View");
-                var view = property.FindPropertyRelative("customConsentView").objectReferenceValue as PushConsentView;
-                if (view == null) EditorGUILayout.HelpBox("Empty uses the built-in view.", MessageType.None);
-                else if (view.MissingReferences() is { Length: > 0 } missing) HelpBoxUtility.Draw($"Assign {missing} on this view.", MessageType.Error);
+                if (property.FindPropertyRelative("customConsentView").objectReferenceValue == null) EditorGUILayout.HelpBox("Empty uses the built-in view.", MessageType.None);
                 Field(property, "sortingOrder", "Sorting order");
 
                 static void Field(SerializedProperty type, string name, string label) { EditorGUILayout.PropertyField(type.FindPropertyRelative(name), new GUIContent(label)); }

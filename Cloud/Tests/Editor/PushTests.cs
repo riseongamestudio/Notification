@@ -343,8 +343,8 @@ namespace RiseOn.Notification.Cloud.Tests {
 
         [Test]
         public async Task PushBootDefaultsToBackgroundAndCanRetrySetupFailure() {
-            var step = NotificationCloudSdk.Boot;
-            Assert.That(step.CreateDefaults().Background, Is.True);
+            Assert.That(NotificationCloudSdk.Boot.CreateDefaults().Background, Is.True);
+            var step = new PushBootStep(_ => Task.CompletedTask, _ => Task.FromException<bool>(new InvalidOperationException("setup")));
             var result = await step.ExecuteAsync(null, default);
             Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Failed));
             Assert.That(step.CanRetry, Is.True);

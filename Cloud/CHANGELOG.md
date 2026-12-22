@@ -2,8 +2,7 @@
 
 ## [Unreleased]
 
-- **Breaking:** the consent "View prefab" is now **Custom Consent View** (`customConsentView`): a prefab with a `PanelRenderer` and the new `PushConsentView`, whose Title, Body, Accept and Decline references replace the lookup of `consent-*` element names. Assign it again.
-- A custom consent view with a missing reference is an Error issue and stops the build.
+- **Breaking:** the consent "View prefab" is now **Custom Consent View** (`customConsentView`): a prefab with your own `PushConsentView`, whose `ChooseAsync` shows the prompt in any UI and returns the answer, like the custom views of Consent and Data.Cloud. The `consent-*` element names are no longer looked up. Assign it again.
 - Notification types are reorderable; the type ID is edited in the row's title.
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - **Breaking:** `Task<bool> RequestConsent(key)` -> `UniTask<bool> RequestConsentAsync(key, token)`, which waits for Boot and returns false when push is not running.

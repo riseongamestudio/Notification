@@ -46,11 +46,29 @@ Use `NotificationCloudSdk.SetEnabled` for per-type switches and `NotificationClo
 
 ## Consent prompt
 
-A type with explicit consent shows the built-in prompt. To show your own, select a prefab in the type's **Custom Consent View**:
+A type with explicit consent shows the built-in prompt. To show your own, in uGUI or UI Toolkit, derive from `PushConsentView`, put it on a prefab's root and select the prefab in the type's **Custom Consent View**:
 
-- Its root has a `PanelRenderer` (with your UXML) and `PushConsentView`.
-- Assign `PushConsentView`'s **Title** and **Body** to a `Label` and **Accept** and **Decline** to a `Button` of that UXML. A missing reference is a setup error that stops the build.
-- The pack fills the four texts, takes the answer from the two buttons and destroys the instance. In dark mode the root element has the `riseon-consent-dark` class.
+```csharp
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using RiseOn.Notification.Cloud;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class MyConsentView : PushConsentView {
+    [SerializeField] TMP_Text title, body;
+    [SerializeField] Button accept, decline;
+
+    public override async UniTask<bool?> ChooseAsync(PushConsentPrompt prompt, CancellationToken token) {
+        title.text = prompt.Title;
+        body.text = prompt.Body;
+        return await UniTask.WhenAny(accept.OnClickAsync(token), decline.OnClickAsync(token)) == 0;
+    }
+}
+```
+
+The pack destroys the instance when the method returns. Return `null` when the player closes the prompt without a choice; the pack can then ask again.
 
 ## Headless authoring
 

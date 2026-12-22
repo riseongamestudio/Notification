@@ -2,7 +2,8 @@
   "name": "RiseOn.Notification.Cloud.PlayTests",
   "rootNamespace": "RiseOn.Notification.Cloud.PlayTests",
   "references": [
-    "RiseOn.Notification.Cloud"
+    "RiseOn.Notification.Cloud",
+    "UniTask"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1",

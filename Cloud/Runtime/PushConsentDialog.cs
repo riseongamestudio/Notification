@@ -58,20 +58,18 @@ namespace RiseOn.Notification.Cloud {
         private readonly TaskCompletionSource<bool?> choice = new();
         private PanelSettings panel;
         private UIDocument document;
-        private PanelRenderer customRenderer;
         internal Task<bool?> Choice => choice.Task;
 
         internal static PushConsentDialog Show(PushType type) {
-            var view = type.customConsentView;
-            if (view != null && view.MissingReferences() is { Length: > 0 } missing)
-                throw new InvalidOperationException("Assign " + missing + " on the Custom Consent View.");
             GameObject root = null;
             try {
-                root = view == null ? new GameObject("RiseOn push consent", typeof(UIDocument)) : Instantiate(view).gameObject;
+                root = type.customConsentView == null
+                    ? new GameObject("RiseOn push consent", typeof(UIDocument))
+                    : Instantiate(type.customConsentView).gameObject;
                 DontDestroyOnLoad(root);
                 var dialog = root.AddComponent<PushConsentDialog>();
-                if (view == null) dialog.Build(type);
-                else dialog.Bind(root.GetComponent<PushConsentView>(), type);
+                if (type.customConsentView == null) dialog.Build(type);
+                else dialog.AskAsync(root.GetComponent<PushConsentView>(), type).Forget();
                 return dialog;
             } catch {
                 if (root != null) Destroy(root);
@@ -79,29 +77,17 @@ namespace RiseOn.Notification.Cloud {
             }
         }
 
-        private void Bind(PushConsentView view, PushType type) {
-            customRenderer = view.GetComponent<PanelRenderer>();
-            panel = CreatePanel(customRenderer.panelSettings, type.sortingOrder);
-            customRenderer.panelSettings = panel;
-            customRenderer.RegisterUIReloadCallback(Theme);
-            view.title.RegisterReferenceResolvedCallback(label => label.text = type.consentTitle);
-            view.body.RegisterReferenceResolvedCallback(label => label.text = type.consentBody);
-            view.accept.RegisterReferenceResolvedCallback(button => Answer(button, type.accept, Accept));
-            view.decline.RegisterReferenceResolvedCallback(button => Answer(button, type.decline, Decline));
-
-            static void Theme(PanelRenderer _, VisualElement root) { root.EnableInClassList("riseon-consent-dark", IsDark()); }
-
-            // A reload resolves the reference again, possibly to the same element.
-            static void Answer(Button button, string text, Action answer) {
-                button.text = text;
-                button.clicked -= answer;
-                button.clicked += answer;
-            }
+        private async UniTaskVoid AskAsync(PushConsentView view, PushType type) {
+            bool? result = null;
+            try { result = await view.ChooseAsync(new PushConsentPrompt(type.consentTitle, type.consentBody, type.accept, type.decline, type.sortingOrder), destroyCancellationToken); }
+            catch (OperationCanceledException) when (this == null) { return; }
+            catch (Exception error) { Debug.LogException(error, this); } // A broken view leaves the choice open, so the game can ask again.
+            if (this != null) Close(result);
         }
 
         private void Build(PushType type) {
             document = GetComponent<UIDocument>();
-            panel = CreatePanel(document.panelSettings, type.sortingOrder);
+            panel = CreatePanel(type.sortingOrder);
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.referenceResolution = new Vector2Int(960, 600);
             panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
@@ -129,11 +115,11 @@ namespace RiseOn.Notification.Cloud {
             root.Add(overlay);
         }
 
-        private static PanelSettings CreatePanel(PanelSettings source, int sortingOrder) {
+        private static PanelSettings CreatePanel(int sortingOrder) {
             var theme = Resources.Load<ThemeStyleSheet>("RiseOnPushConsentTheme");
             if (theme == null) throw new InvalidOperationException("The push consent UI theme is missing.");
-            var panel = source != null ? Instantiate(source) : ScriptableObject.CreateInstance<PanelSettings>();
-            if (panel.themeStyleSheet == null) panel.themeStyleSheet = theme;
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = theme;
             panel.sortingOrder = sortingOrder;
             return panel;
         }
@@ -164,7 +150,6 @@ namespace RiseOn.Notification.Cloud {
 
         internal void Close(bool? result) {
             if (document != null) document.enabled = false;
-            if (customRenderer != null) customRenderer.enabled = false;
             choice.TrySetResult(result);
             Destroy(gameObject);
         }
