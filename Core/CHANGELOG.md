@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [6.0.0] - 2026-12-23
 
 - Settings: each notification type and schedule rule is a foldable row, the key is edited in the row's title, a time is typed as HH:mm, and fields that belong to no list are outside the list sections. "Duplicate type" moved to the row's right-click menu.
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
