@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The menu opens Notification directly without the Cloud pack.
+- The link to Bootstrap is the shared one, in the same place on every settings page.
 
 ## [5.0.10] - 2026-12-20
 

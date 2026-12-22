@@ -2,6 +2,7 @@
   "name": "RiseOn.Notification.Editor",
   "rootNamespace": "RiseOn.Notification.Editor",
   "references": [
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Notification",
     "RiseOn.Bootstrap",
     "RiseOn.Core.Editor",

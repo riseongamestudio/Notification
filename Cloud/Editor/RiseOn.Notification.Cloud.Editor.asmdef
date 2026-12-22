@@ -2,6 +2,8 @@
   "name": "RiseOn.Notification.Cloud.Editor",
   "rootNamespace": "RiseOn.Notification.Cloud.Editor",
   "references": [
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Notification.Cloud",
     "RiseOn.Notification",
     "RiseOn.Notification.Editor",

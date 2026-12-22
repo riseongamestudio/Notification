@@ -54,6 +54,7 @@ namespace RiseOn.Notification.Cloud.Editor {
             if (issues != null) foreach (var issue in issues) DrawIssue(issue);
             var problem = RuntimeProblem(draft);
             if (problem != null) HelpBoxUtility.Draw(problem, MessageType.Error);
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(NotificationCloudSdk.Boot);
             var needsRefactor = problem == null && PushKeys.Renames(applied, draft).Count > 0;
             if (Pending) {
                 var choice = HelpBoxUtility.Draw("Runtime edits are waiting to be applied. They include notification type keys.",

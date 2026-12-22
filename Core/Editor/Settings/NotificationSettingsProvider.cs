@@ -62,6 +62,7 @@ namespace RiseOn.Notification.Editor {
                     else if (settings != null) EditorGUIUtility.PingObject(settings);
                 }
             }
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(NotificationSdk.Boot);
             if (settings == null) { if (GUILayout.Button("Create Notification settings")) Run(() => NotificationProjectSettings.Create()); return; }
             bool applied;
             try { applied = NotificationCompiler.IsApplied(settings); } catch (Exception exception) { applied = false; EditorGUILayout.HelpBox(exception.Message, MessageType.Error); }
@@ -122,7 +123,6 @@ namespace RiseOn.Notification.Editor {
                     EditorGUILayout.LabelField("Changes: iOS launch authorization off; Android reboot reschedule on; exact scheduling and its exemption permissions off.", EditorStyles.wordWrappedLabel);
                     if (GUILayout.Button("Apply local notification setup")) Run(NotificationSetup.Apply);
                     if (GUILayout.Button("Open Unity notification settings")) SettingsService.OpenProjectSettings("Project/Mobile Notification Settings");
-                    if (GUILayout.Button("Open Notification Boot step")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap");
                 }
             }
             using (var section = Section.Foldout("RiseOn.Notification.Inspection", "Preview and Play inspection", "Preview resolves times only. Conditions run once per rule; target conditions run per resolved candidate on background plan construction, never by this page.", onFold: (_, _) => { })) {
