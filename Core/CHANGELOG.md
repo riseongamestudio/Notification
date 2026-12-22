@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The menu opens Notification directly without the Cloud pack.
+
 ## [5.0.10] - 2026-12-20
 
 ### Added

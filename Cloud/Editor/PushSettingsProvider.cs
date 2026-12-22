@@ -26,7 +26,7 @@ namespace RiseOn.Notification.Cloud.Editor {
         private static bool Pending => draft != null && EditorJsonUtility.ToJson(draft) != baseline;
         private static BuildTarget Target => targetIndex is 0 ? BuildTarget.Android : BuildTarget.iOS;
 
-        [MenuItem("RiseOn/Notification/Cloud")]
+        [MenuItem("RiseOn/Notification/Cloud", priority = 1001)]
         private static void Open() => SettingsService.OpenProjectSettings(Page);
 
         [InitializeOnLoadMethod]

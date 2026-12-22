@@ -21,7 +21,11 @@ namespace RiseOn.Notification.Editor {
         private static string previewHash, error;
         private static int testType;
         private static string simulationOccurrence = "";
-        [MenuItem("RiseOn/Notification/Local")]
+#if RISEON_NOTIFICATION_CLOUD
+        [MenuItem("RiseOn/Notification/Local", priority = 1000)]
+#else
+        [MenuItem("RiseOn/Notification", priority = 1000)]
+#endif
         private static void Open() { SettingsService.OpenProjectSettings(Page); }
         [SettingsProvider]
         private static SettingsProvider Create() {

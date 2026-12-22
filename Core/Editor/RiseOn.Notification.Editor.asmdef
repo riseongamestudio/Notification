@@ -14,6 +14,13 @@
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"
   ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.notification.cloud",
+      "expression": "0.0.0",
+      "define": "RISEON_NOTIFICATION_CLOUD"
+    }
+  ],
   "includePlatforms": [
     "Editor"
   ]
