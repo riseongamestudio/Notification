@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using RiseOn.Core;
 namespace RiseOn.Notification {
     internal sealed class NotificationSession {
         private readonly NotificationSettings settings;
@@ -255,10 +256,11 @@ namespace RiseOn.Notification {
             var completion = new TaskCompletionSource<NotificationPermissionResult>(); request = completion.Task; _ = RunRequest(completion); return request;
         }
         private async Task RunRequest(TaskCompletionSource<NotificationPermissionResult> completion) {
+            using var leave = PlannedLeave.Begin();
             try { permission = new(NotificationPermission.Pending, "Pending"); permission = await backend.Request(); completion.TrySetResult(permission); NotificationSdk.NotifyPermissionObserved(permission); if (permission.Error != null) Add(NotificationOutcome.Failed, "Request permission", permission.Error); }
             catch (Exception error) { permission = new(NotificationPermission.Unknown, "Request failed", error: error); Add(NotificationOutcome.Failed, "Request permission", error); completion.TrySetResult(permission); NotificationSdk.NotifyPermissionObserved(permission); }
         }
         private void AutoRequest() { if (!Ready || Background || autoRequested || !settings.autoRequestPermissionOnAppOpen) return; autoRequested = true; _ = RequestPermission(); }
-        internal NotificationResult OpenSettings() { Check(); return Mutation("Open settings", () => { backend.OpenSettings(); return backend.Source is NotificationSource.Simulation ? NotificationOutcome.Simulated : NotificationOutcome.Requested; }); }
+        internal NotificationResult OpenSettings() { Check(); return Mutation("Open settings", () => { PlannedLeave.Next(); backend.OpenSettings(); return backend.Source is NotificationSource.Simulation ? NotificationOutcome.Simulated : NotificationOutcome.Requested; }); }
     }
 }

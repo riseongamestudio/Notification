@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- No App Open ad follows the permission prompt or the notification settings.
+
 ## [5.0.10] - 2026-12-20
 
 ### Added
