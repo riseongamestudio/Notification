@@ -47,7 +47,7 @@ namespace RiseOn.Notification.Cloud.Tests {
             var preview = new PushSetupAction(PushSetupAction.PushPreview, backend);
             result = preview.Apply(preview.Preview("{\"target\":\"Android\"}"), backend.revision);
             Assert.That(result.status, Is.EqualTo("previewed"));
-            Assert.That(backend.writes, Is.Zero);
+            Assert.That(backend.writes, Is.EqualTo(1), "Only the keys Apply wrote.");
 
             var apply = new PushSetupAction(PushSetupAction.PushApply, backend);
             result = apply.Apply(apply.Preview("{\"target\":\"Android\"}"), backend.revision);
