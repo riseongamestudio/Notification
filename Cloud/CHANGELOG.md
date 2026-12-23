@@ -1,5 +1,9 @@
 # Change log
 
+## [5.0.0] - 2026-12-23
+
+- **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
+
 ## [4.0.0] - 2026-12-23
 
 - **Breaking:** the consent "View prefab" is now **Custom Consent View** (`customConsentView`): a prefab with your own `PushConsentView`, whose `ChooseAsync` shows the prompt in any UI and returns the answer, like the custom views of Consent and Data.Cloud. The `consent-*` element names are no longer looked up. Assign it again.

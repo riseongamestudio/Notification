@@ -85,11 +85,7 @@ namespace RiseOn.Notification {
         private static void ResetUnsupported() { unsupportedReported = false; }
         internal Notification() { }
         public override bool CanRetry => true;
-        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
-            if (action is not BootAction.Retry) throw new InvalidOperationException("Notification supports Retry recovery only.");
-            return ExecuteAsync(context, token);
-        }
-        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings(); value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions() }; value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Stages<NotificationStage>(); }
         public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context.Begin(NotificationStage.Initialize);
@@ -106,7 +102,7 @@ namespace RiseOn.Notification {
             }
             try { await NotificationSdk.Initialize(token); return BootResult.Succeeded("Notification ledger and backend initialized"); }
             catch (OperationCanceledException) { throw; }
-            catch (Exception error) { return BootResult.Failed(new BootFailure("Notification", "Initialize", "Initialize", "Notification failed", error.Message, new[] { BootAction.Retry }, exception: error)); }
+            catch (Exception error) { return BootResult.Failed(new BootFailure("Notification", "Initialize", "Initialize", "Notification failed", error.Message, exception: error)); }
         }
     }
 }

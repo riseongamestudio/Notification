@@ -234,8 +234,8 @@ namespace RiseOn.Notification.Cloud.Tests {
             ready.SetResult(true);
             var failed = await starting;
             Assert.That(failed.Outcome, Is.EqualTo(BootOutcome.Failed));
-            Assert.That(failed.Failure.Actions, Does.Contain(BootAction.Retry));
-            var retry = await step.RecoverAsync(BootAction.Retry, null, default);
+            Assert.That(failed.Failure.CanRetry, Is.True);
+            var retry = await step.ExecuteAsync(null, default);
             Assert.That(retry.Outcome, Is.EqualTo(BootOutcome.Succeeded));
             Assert.That(registrations, Is.EqualTo(2));
         }
@@ -348,7 +348,7 @@ namespace RiseOn.Notification.Cloud.Tests {
             var result = await step.ExecuteAsync(null, default);
             Assert.That(result.Outcome, Is.EqualTo(BootOutcome.Failed));
             Assert.That(step.CanRetry, Is.True);
-            Assert.That((await step.RecoverAsync(BootAction.Retry, null, default)).Outcome, Is.EqualTo(BootOutcome.Failed));
+            Assert.That((await step.ExecuteAsync(null, default)).Outcome, Is.EqualTo(BootOutcome.Failed));
         }
 
         private PushSession Session(Func<NotificationPermissionState> permission = null, Func<string, bool?> channel = null) =>

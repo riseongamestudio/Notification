@@ -1,17 +1,17 @@
 {
   "name": "com.riseon.notification",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "displayName": "RiseOn Notification",
   "description": "Persistent local notification reminders for Unity",
   "unity": "6000.7",
-  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification/6.0.0/Core/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification/7.0.0/Core/README.md",
   "author": {
     "name": "RiseOn"
   },
   "dependencies": {
     "com.cysharp.unitask": "2.5.11",
     "com.riseon.core": "8.1.0",
-    "com.riseon.bootstrap": "7.0.0",
+    "com.riseon.bootstrap": "9.0.0",
     "com.riseon.debug": "5.2.0",
     "com.riseon.proposition": "4.0.5",
     "com.riseon.serialization": "5.1.0",

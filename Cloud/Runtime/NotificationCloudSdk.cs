@@ -200,7 +200,7 @@ namespace RiseOn.Notification.Cloud {
         public override bool CanRetry => true;
 
         public override BootStepSettings CreateDefaults() {
-            var settings = new BootStepSettings { Background = true };
+            var settings = new BootStepSettings { Background = true, Options = new BootFailureOptions() };
             settings.Stages.Add(new(nameof(PushBootStage.Initialize), "Preparing push notifications"));
             return settings;
         }
@@ -234,14 +234,10 @@ namespace RiseOn.Notification.Cloud {
                 return BootResult.Canceled("Push startup canceled");
             } catch (Exception error) {
                 return BootResult.Failed(new BootFailure("Notification Cloud", error.GetType().Name, "Initialize",
-                    "Push setup failed", error.Message, new[] { BootAction.Retry }, exception: error));
+                    "Push setup failed", error.Message, exception: error));
             }
         }
 
-        public override UniTask<BootResult> RecoverAsync(BootAction action, BootContext context, CancellationToken token) {
-            if (action is not BootAction.Retry) throw new ArgumentException("Push initialization supports Retry.", nameof(action));
-            return ExecuteAsync(context, token);
-        }
 
         private static bool NotificationPlatformSupported() { return Application.isEditor ||
             Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer; }
