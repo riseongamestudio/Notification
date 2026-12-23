@@ -19,11 +19,11 @@ namespace RiseOn.Notification.Editor {
         }
         internal static void Validate(bool native) {
             var settings = NotificationProjectSettings.Find(); var issues = Issues(settings, native);
-            if (issues.Length > 0) throw new BuildFailedException(string.Join("\n", issues));
-            if (!NotificationCompiler.IsApplied(settings)) throw new BuildFailedException("Notification authoring/generated catalog is stale. Open Project Settings > RiseOn > Notification and Apply.");
+            if (issues.Length > 0) throw new BuildFailedException("Notification: fix Project Settings > RiseOn > Notification before building:\n- " + string.Join("\n- ", issues));
+            if (!NotificationCompiler.IsApplied(settings)) throw new BuildFailedException("Notification: the settings changed since the last Apply. Press Apply definitions and code in Project Settings > RiseOn > Notification, then build.");
             var type = NotificationCompiler.OutputType(settings);
             var hash = (string)type.GetField("CatalogHash", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetRawConstantValue();
-            if (hash != NotificationCompiler.Hash(settings)) throw new BuildFailedException("Notification generated type is not compiled. Wait for compilation after Apply.");
+            if (hash != NotificationCompiler.Hash(settings)) throw new BuildFailedException("Notification: the generated code is not compiled yet. Wait for Unity to compile, then build.");
         }
         internal static string[] Issues(NotificationProjectSettings settings, bool native) {
             var issues = new List<string>();
