@@ -16,6 +16,7 @@
     "com.riseon.proposition": "4.0.5",
     "com.riseon.serialization": "5.1.0",
     "com.unity.mobile.notifications": "2.5.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.modules.uielements": "1.0.0",
     "com.riseon.platform": "1.0.0"
   },
