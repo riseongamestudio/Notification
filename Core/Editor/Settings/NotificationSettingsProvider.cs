@@ -22,6 +22,8 @@ namespace RiseOn.Notification.Editor {
         private static string previewHash, error;
         private static int testType;
         private static string simulationOccurrence = "";
+        private static readonly (string Name, NotificationPermission Value)[] permissions = { ("Not Determined", NotificationPermission.NotDetermined), ("Allowed", NotificationPermission.Allowed), ("Denied", NotificationPermission.Denied) };
+        [InitializeOnLoadMethod] private static void StandInForSystemSettings() { NotificationSimulation.openSettings = () => SettingsService.OpenProjectSettings(Page); }
 #if RISEON_NOTIFICATION_CLOUD
         [MenuItem("RiseOn/Notification/Local", priority = 1000)]
 #else
@@ -114,6 +116,7 @@ namespace RiseOn.Notification.Editor {
                 }
             }
             using (var section = new Section("Permission", "iOS usually asks once. Android 13+ may ask at most twice after denials, depending on OS/target. Target 32 or older may stop after one denial. Swipe-away does not change permission. RequestPermissionAsync does not guarantee a prompt; the player may open Settings.")) {
+                ChoiceFieldUtility.Value(new GUIContent("Editor permission", "The game's permission in the Editor, kept for you only. Change it as the player would in the system's settings: a running game goes to the background and comes back. Not Determined asks again, as a new install does."), permissions, NotificationSimulation.Permission, picked => { NotificationSimulation.ChangePermission(picked); RepaintUtility.Request(); });
                 root.Children["editorPermissionSortingOrder"].Draw(new GUIContent("Editor sorting order", "Permission simulation only. Default 31600 is in the native simulation band. OS notification UI keeps its own order."));
                 root.Children["autoRequestPermissionOnAppOpen"].Draw(new GUIContent("Ask on app open", "Enabled by default. Disable for contextual game UI that calls RequestPermissionAsync after explaining the benefit. The pack performs one request operation after Boot, without blocking readiness; resume only refreshes."));
             }

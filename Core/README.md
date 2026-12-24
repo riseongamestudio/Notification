@@ -12,6 +12,7 @@ This package provides persistent local notification reminders and notification p
 | [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
 | `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
 | `com.riseon.core` | Automatic, RiseOn registry | Settings pages and shared utilities |
+| `com.riseon.platform` | Automatic, RiseOn registry | Opens the system's notification settings and knows when the player is back |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 | `com.riseon.debug` | Automatic, RiseOn registry | Developer commands |
 | `com.riseon.proposition` | Automatic, RiseOn registry | Schedule conditions |
@@ -31,7 +32,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.notification": "7.0.1"
+    "com.riseon.notification": "7.1.0"
   }
 }
 ```
@@ -90,7 +91,7 @@ public sealed class AllowNotifications : MonoBehaviour {
 - Persistent reminder ledger and schedule resolution.
 - Android channels, icons, and permission handling.
 - iOS authorization and response callbacks.
-- Editor permission simulation and validation.
+- Editor permission simulation and validation. **Editor permission** on the settings page stands in for the system's notification settings: change it in Play mode, and the game goes to the background and comes back as on a device.
 
 ## Change log
 

@@ -12,7 +12,8 @@
     "RiseOn.Serialization",
     "Unity.Notifications",
     "Unity.Notifications.Android",
-    "Unity.Notifications.iOS"
+    "Unity.Notifications.iOS",
+    "RiseOn.Notification.Simulation"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"

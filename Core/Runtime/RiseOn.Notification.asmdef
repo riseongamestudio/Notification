@@ -6,7 +6,8 @@
     "RiseOn.Bootstrap",
     "RiseOn.Proposition",
     "RiseOn.Serialization",
-    "RiseOn.Core"
+    "RiseOn.Core",
+    "RiseOn.Platform"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"

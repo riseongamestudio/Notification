@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Core;
+using RiseOn.Platform;
 namespace RiseOn.Notification {
     internal sealed class NotificationSession {
         private readonly NotificationSettings settings;
@@ -261,6 +263,12 @@ namespace RiseOn.Notification {
             catch (Exception error) { permission = new(NotificationPermission.Unknown, "Request failed", error: error); Add(NotificationCode.Failed, "Request permission", error); completion.TrySetResult(permission); NotificationSdk.NotifyPermissionObserved(permission); }
         }
         private void AutoRequest() { if (!Ready || Background || autoRequested || !settings.autoRequestPermissionOnAppOpen) return; autoRequested = true; _ = RequestPermission(); }
-        internal Result<NotificationCode> OpenSettings() { Check(); return Mutation(nameof(OpenSettings), () => { PlannedLeave.Next(); backend.OpenSettings(); return backend.Source is NotificationSource.Simulation ? NotificationCode.Simulated : NotificationCode.Requested; }); }
+        internal Result<NotificationCode> OpenSettings() { Check(); return Mutation(nameof(OpenSettings), () => { Leave(backend.OpenSettings); return backend.Source is NotificationSource.Simulation ? NotificationCode.Simulated : NotificationCode.Requested; }); }
+        // The task goes on until the player is back, so an error of opening is taken out of it here.
+        private static void Leave(Action open) {
+            Exception failure = null;
+            PlatformSdk.LeaveAsync(() => { try { open(); } catch (Exception error) { failure = error; } }).Forget();
+            if (failure != null) throw failure;
+        }
     }
 }
