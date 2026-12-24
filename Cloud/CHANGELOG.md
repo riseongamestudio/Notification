@@ -1,5 +1,9 @@
 # Change log
 
+## [5.0.1] - 2026-12-24
+
+- Fixed: a game with RiseOn.Core 9 could get an older Notification pack that does not compile with it. This version needs RiseOn.Notification 7.1.0.
+
 ## [5.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
