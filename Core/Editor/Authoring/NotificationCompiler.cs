@@ -129,8 +129,8 @@ namespace RiseOn.Notification.Editor {
         }
         internal static string AssemblyReferenceContent(NotificationProjectSettings settings) => "{\"reference\":\"GUID:" + AssetDatabase.AssetPathToGUID(CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(settings.outputAssembly)) + "\"}";
         internal static bool IsApplied(NotificationProjectSettings settings) {
-            return settings != null && File.Exists(Input) && File.ReadAllText(Input).Replace("\r\n", "\n") == BuildInput(settings)
-                && File.Exists(OutputPath(settings)) && File.ReadAllText(OutputPath(settings)).Replace("\r\n", "\n") == BuildCode(settings)
+            return settings != null && GeneratedText.Matches(Input, BuildInput(settings))
+                && GeneratedText.Matches(OutputPath(settings), BuildCode(settings))
                 && AssetDatabase.LoadAssetAtPath<NotificationSettings>(Catalog)?.hash == Hash(settings)
                 && (settings.outputAssembly == "Assembly-CSharp" ? !File.Exists(AssemblyReference)
                     : File.Exists(AssemblyReference) && File.Exists(AssemblyReference + ".meta") && File.ReadAllText(AssemblyReference) == AssemblyReferenceContent(settings));
@@ -227,9 +227,9 @@ namespace RiseOn.Notification.Editor {
                 if (!File.Exists(assemblyReference) || File.ReadAllText(assemblyReference) != reference) File.WriteAllText(assemblyReference, reference, new UTF8Encoding(false));
                 AssetDatabase.ImportAsset(assemblyReference);
             }
-            var code = BuildCode(settings).Replace("\n", "\r\n"); if (!File.Exists(output) || File.ReadAllText(output) != code) File.WriteAllText(output, code, new UTF8Encoding(true));
+            var code = BuildCode(settings).Replace("\n", "\r\n"); if (!GeneratedText.Matches(output, code)) File.WriteAllText(output, code, new UTF8Encoding(true));
             if (previousOutput != null && previousOutput != output && !AssetDatabase.DeleteAsset(previousOutput)) throw new IOException("Could not remove the previous Notification generated output: " + previousOutput);
-            var input = BuildInput(settings); if (!File.Exists(Input) || File.ReadAllText(Input) != input) File.WriteAllText(Input, input, new UTF8Encoding(false));
+            var input = BuildInput(settings); if (!GeneratedText.Matches(Input, input)) File.WriteAllText(Input, input, new UTF8Encoding(false));
             var snapshot = new Saved { project = EditorJsonUtility.ToJson(settings), data = EditorJsonUtility.ToJson(settings.data), definitions = settings.data.definitions.Select(x => new SavedDefinition { guid = x.guid, json = EditorJsonUtility.ToJson(x) }).ToArray() };
             Directory.CreateDirectory("UserSettings"); File.WriteAllText(Snapshot, JsonUtility.ToJson(snapshot));
             if (File.Exists(Refactored)) File.Delete(Refactored);

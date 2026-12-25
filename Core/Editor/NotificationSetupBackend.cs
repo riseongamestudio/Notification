@@ -165,7 +165,7 @@ namespace RiseOn.Notification.Editor {
         static List<FileChange> Sorted(List<FileChange> changes) => changes.OrderBy(change => change.path, StringComparer.Ordinal).ToList();
         static FileChange Change(string path) => new(path, FileHash(path), "", File.Exists(path) ? "update" : "create");
         static void AddTextChange(List<FileChange> changes, string path, string text, bool bom) {
-            if (File.Exists(path) && File.ReadAllText(path) == text)
+            if (GeneratedText.Matches(path, text))
                 return;
             var bytes = new UTF8Encoding(bom).GetPreamble().Concat(Encoding.UTF8.GetBytes(text)).ToArray();
             changes.Add(new FileChange(path, FileHash(path), Hash(bytes), File.Exists(path) ? "update" : "create"));
