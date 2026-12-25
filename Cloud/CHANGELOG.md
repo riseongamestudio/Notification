@@ -1,5 +1,9 @@
 # Change log
 
+## [5.1.0] - 2026-12-25
+
+- The built-in consent prompt is now the device's own dialog, on Android and iOS alike. Before, it was one card drawn by the pack that looked the same on both. **Sorting order** now matters only to a Custom Consent View.
+
 ## [5.0.2] - 2026-12-25
 
 - The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.

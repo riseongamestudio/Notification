@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
+using RiseOn.Platform;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace RiseOn.Notification.Cloud {
     public static partial class NotificationCloudSdk {
@@ -54,109 +53,36 @@ namespace RiseOn.Notification.Cloud {
         }
     }
 
+    /// <summary>The device's own dialog, or the game's Custom Consent View.</summary>
     internal sealed class PushConsentDialog : MonoBehaviour {
         private readonly TaskCompletionSource<bool?> choice = new();
-        private PanelSettings panel;
-        private UIDocument document;
         internal Task<bool?> Choice => choice.Task;
 
         internal static PushConsentDialog Show(PushType type) {
-            GameObject root = null;
-            try {
-                root = type.customConsentView == null
-                    ? new GameObject("RiseOn push consent", typeof(UIDocument))
-                    : Instantiate(type.customConsentView).gameObject;
-                DontDestroyOnLoad(root);
-                var dialog = root.AddComponent<PushConsentDialog>();
-                if (type.customConsentView == null) dialog.Build(type);
-                else dialog.AskAsync(root.GetComponent<PushConsentView>(), type).Forget();
-                return dialog;
-            } catch {
-                if (root != null) Destroy(root);
-                throw;
-            }
+            var root = type.customConsentView == null ? new GameObject("RiseOn push consent") : Instantiate(type.customConsentView).gameObject;
+            DontDestroyOnLoad(root);
+            var dialog = root.AddComponent<PushConsentDialog>();
+            dialog.AskAsync(root.GetComponent<PushConsentView>(), type).Forget();
+            return dialog;
         }
 
         private async UniTaskVoid AskAsync(PushConsentView view, PushType type) {
             bool? result = null;
-            try { result = await view.ChooseAsync(new PushConsentPrompt(type.consentTitle, type.consentBody, type.accept, type.decline, type.sortingOrder), destroyCancellationToken); }
+            try {
+                result = view != null
+                    ? await view.ChooseAsync(new PushConsentPrompt(type.consentTitle, type.consentBody, type.accept, type.decline, type.sortingOrder), destroyCancellationToken)
+                    : await PlatformSdk.ShowAlertAsync(new PlatformAlert(type.consentTitle, type.consentBody, new PlatformAlertAction[] { new(type.accept), new(type.decline, PlatformAlertActionStyle.Cancel) }), destroyCancellationToken) is 0;
+            }
             catch (OperationCanceledException) when (this == null) { return; }
             catch (Exception error) { Debug.LogException(error, this); } // A broken view leaves the choice open, so the game can ask again.
             if (this != null) Close(result);
         }
 
-        private void Build(PushType type) {
-            document = GetComponent<UIDocument>();
-            panel = CreatePanel(type.sortingOrder);
-            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            panel.referenceResolution = new Vector2Int(960, 600);
-            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            panel.match = 0.5f;
-            document.panelSettings = panel;
-            var root = document.rootVisualElement ?? throw new InvalidOperationException("The push consent UIDocument must be enabled.");
-            root.EnableInClassList("riseon-consent-dark", IsDark());
-            var style = Resources.Load<StyleSheet>("RiseOnPushConsent");
-            if (style == null) throw new InvalidOperationException("The push consent stylesheet is missing.");
-            root.styleSheets.Add(style);
-            var overlay = new VisualElement();
-            overlay.AddToClassList("riseon-consent-overlay");
-            var card = new VisualElement();
-            card.AddToClassList("riseon-consent-card");
-            var buttons = new VisualElement();
-            buttons.AddToClassList("riseon-consent-buttons");
-            card.Add(new Label(type.consentTitle) { name = "consent-title" });
-            var scroll = new ScrollView();
-            scroll.Add(new Label(type.consentBody) { name = "consent-body" });
-            card.Add(scroll);
-            buttons.Add(new Button(Decline) { name = "consent-decline", text = type.decline });
-            buttons.Add(new Button(Accept) { name = "consent-accept", text = type.accept });
-            card.Add(buttons);
-            overlay.Add(card);
-            root.Add(overlay);
-        }
-
-        private static PanelSettings CreatePanel(int sortingOrder) {
-            var theme = Resources.Load<ThemeStyleSheet>("RiseOnPushConsentTheme");
-            if (theme == null) throw new InvalidOperationException("The push consent UI theme is missing.");
-            var panel = ScriptableObject.CreateInstance<PanelSettings>();
-            panel.themeStyleSheet = theme;
-            panel.sortingOrder = sortingOrder;
-            return panel;
-        }
-
-        private static bool IsDark() {
-#if UNITY_EDITOR
-            return UnityEditor.EditorGUIUtility.isProSkin;
-#elif UNITY_ANDROID
-            using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-            using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
-            using var resources = activity.Call<AndroidJavaObject>("getResources");
-            using var configuration = resources.Call<AndroidJavaObject>("getConfiguration");
-            return (configuration.Get<int>("uiMode") & 0x30) is 0x20;
-#elif UNITY_IOS
-            return IOSUsesDarkAppearance() is not 0;
-#else
-            return false;
-#endif
-        }
-
-#if UNITY_IOS && !UNITY_EDITOR
-        [DllImport("__Internal", EntryPoint = "ROPushUsesDarkAppearance")]
-        private static extern int IOSUsesDarkAppearance();
-#endif
-
-        private void Accept() => Close(true);
-        private void Decline() => Close(false);
-
         internal void Close(bool? result) {
-            if (document != null) document.enabled = false;
             choice.TrySetResult(result);
             Destroy(gameObject);
         }
 
-        private void OnDestroy() {
-            choice.TrySetResult(null);
-            if (panel != null) Destroy(panel);
-        }
+        private void OnDestroy() { choice.TrySetResult(null); }
     }
 }

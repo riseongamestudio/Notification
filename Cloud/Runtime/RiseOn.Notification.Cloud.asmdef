@@ -5,7 +5,8 @@
     "UniTask",
     "RiseOn.Notification",
     "RiseOn.Firebase",
-    "RiseOn.Bootstrap"
+    "RiseOn.Bootstrap",
+    "RiseOn.Platform"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR_4_1"

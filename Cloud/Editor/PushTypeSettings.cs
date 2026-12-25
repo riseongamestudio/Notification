@@ -67,8 +67,8 @@ namespace RiseOn.Notification.Cloud.Editor {
                 Field(property, "accept", "Accept text");
                 Field(property, "decline", "Decline text");
                 Field(property, "customConsentView", "Custom Consent View");
-                if (property.FindPropertyRelative("customConsentView").objectReferenceValue == null) EditorGUILayout.HelpBox("Empty uses the built-in view.", MessageType.None);
-                Field(property, "sortingOrder", "Sorting order");
+                if (property.FindPropertyRelative("customConsentView").objectReferenceValue == null) EditorGUILayout.HelpBox("Empty uses the device's own dialog.", MessageType.None);
+                else Field(property, "sortingOrder", "Sorting order");
 
                 static void Field(SerializedProperty type, string name, string label) { EditorGUILayout.PropertyField(type.FindPropertyRelative(name), new GUIContent(label)); }
             }

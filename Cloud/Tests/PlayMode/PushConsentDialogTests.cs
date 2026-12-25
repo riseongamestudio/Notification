@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
@@ -46,30 +47,22 @@ namespace RiseOn.Notification.Cloud.PlayTests {
         }
 
         [UnityTest]
-        public IEnumerator DialogUsesConfiguredCopyAndWaitsForAnExplicitChoice() {
-            var type = new PushType();
-            type.consentTitle = "Your choice";
-            type.consentBody = "Receive optional in-game offer notifications.";
-            type.accept = "Receive offers";
-            type.decline = "Keep disabled";
-            type.sortingOrder = 16027;
-            var dialog = PushConsentDialog.Show(type);
+        public IEnumerator TheDeviceDialogShowsTheCopyAndWaitsForAnExplicitChoice() {
+            var dialog = PushConsentDialog.Show(new PushType { consentTitle = "Your choice", consentBody = "Receive optional in-game offer notifications.", accept = "Receive offers", decline = "Keep disabled" });
             try {
                 yield return null;
-                var document = dialog.GetComponent<UIDocument>();
-                var root = document.rootVisualElement;
-                Assert.That(document.panelSettings.sortingOrder, Is.EqualTo(16027));
-                Assert.That(root.Q<Label>("consent-body").text, Is.EqualTo(type.consentBody));
+                var root = Object.FindObjectsByType<UIDocument>().Select(document => document.rootVisualElement).Single(element => element.Query<Label>().Where(label => label.text == "Your choice").First() != null);
+                Assert.That(root.Query<Label>().Where(label => label.text == "Receive optional in-game offer notifications.").First(), Is.Not.Null);
                 Assert.That(dialog.Choice.IsCompleted, Is.False);
-                var button = root.Q<Button>("consent-decline");
-                Assert.That(button.text, Is.EqualTo("Keep disabled"));
+                var button = root.Query<Button>().Where(choice => choice.text == "Keep disabled").First();
                 using var submit = NavigationSubmitEvent.GetPooled();
                 submit.target = button;
                 button.SendEvent(submit);
+                yield return null;
                 Assert.That(dialog.Choice.IsCompletedSuccessfully, Is.True);
                 Assert.That(dialog.Choice.Result, Is.False);
             } finally {
-                if (dialog != null) UnityEngine.Object.Destroy(dialog.gameObject);
+                if (dialog != null) Object.Destroy(dialog.gameObject);
             }
         }
     }

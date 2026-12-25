@@ -15,7 +15,7 @@ This package adds Firebase Cloud Messaging integration, push authoring, topic ma
 | `com.riseon.firebase` | Automatic, RiseOn registry | Starts Firebase and brings it |
 | `com.google.firebase.messaging` | Automatic, RiseOn registry | Push messages |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
-| `com.unity.modules.uielements` | Automatic, built into Unity | Consent view |
+| `com.riseon.platform` | Automatic, RiseOn registry | The device's dialog for the consent prompt |
 | `com.riseon.debug` | Automatic, RiseOn registry | Developer commands |
 | `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
 
@@ -31,7 +31,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.notification.cloud": "5.0.2"
+    "com.riseon.notification.cloud": "5.1.0"
   }
 }
 ```
@@ -58,7 +58,7 @@ Use `NotificationCloudSdk.SetEnabled` for per-type switches and `NotificationClo
 
 ## Consent prompt
 
-A type with explicit consent shows the built-in prompt. To show your own, in uGUI or UI Toolkit, derive from `PushConsentView`, put it on a prefab's root and select the prefab in the type's **Custom Consent View**:
+A type with explicit consent asks in the device's own dialog, so the prompt looks like iOS or Android and follows light and dark mode. In the Editor it follows the active build target and the Editor's theme. To show your own, in uGUI or UI Toolkit, derive from `PushConsentView`, put it on a prefab's root and select the prefab in the type's **Custom Consent View**:
 
 ```csharp
 using System.Threading;

@@ -34,10 +34,6 @@ int ROPushEnsureNotificationDelegate(const char *phase) { return ROInstallNotifi
 
 int ROPushFirebaseReady() { return [FIRApp defaultApp] != nil; }
 
-int ROPushUsesDarkAppearance() {
-    return UIScreen.mainScreen.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
-}
-
 void ROPushRegisterAPNS() {
     if (![FIRApp defaultApp]) return;
     (void)[FIRMessaging messaging];
