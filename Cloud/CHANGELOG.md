@@ -1,5 +1,10 @@
 # Change log
 
+## [5.0.2] - 2026-12-25
+
+- The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.
+- Firebase and Unity Mobile Notifications now come only through `com.riseon.firebase` and `com.riseon.notification`, so their versions are set in one place.
+
 ## [5.0.1] - 2026-12-24
 
 - Fixed: a game with RiseOn.Core 9 could get an older Notification pack that does not compile with it. This version needs RiseOn.Notification 7.1.0.

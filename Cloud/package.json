@@ -1,6 +1,6 @@
 {
   "name": "com.riseon.notification.cloud",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "displayName": "RiseOn Notification Cloud",
   "description": "Firebase Cloud Messaging for RiseOn games",
   "unity": "6000.7",
@@ -12,9 +12,7 @@
     "com.riseon.notification": "7.1.0",
     "com.riseon.firebase": "10.0.0",
     "com.google.firebase.messaging": "13.17.0",
-    "com.google.firebase.app": "13.17.0",
     "com.riseon.bootstrap": "9.0.0",
-    "com.unity.mobile.notifications": "2.5.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.riseon.debug": "5.2.0",
     "com.unity.nuget.newtonsoft-json": "3.2.1"
@@ -24,7 +22,7 @@
     "url": "https://github.com/riseongamestudio/Notification.git",
     "directory": "Cloud"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification.cloud/5.0.1/Cloud/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification.cloud/5.0.2/Cloud/README.md",
   "keywords": [
     "notifications",
     "push",

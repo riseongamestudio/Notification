@@ -85,7 +85,7 @@ namespace RiseOn.Notification {
         private static void ResetUnsupported() { unsupportedReported = false; }
         internal Notification() { }
         public override bool CanRetry => true;
-        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions() }; value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
+        public override BootStepSettings CreateDefaults() { var value = new BootStepSettings { Options = new BootFailureOptions { Title = "Can't set up notifications", Message = "Try again, or play without them.", ContinueFromAttempt = 1 } }; value.Stages.Add(new(nameof(NotificationStage.Initialize), "Preparing reminders")); return value; }
         public override void Declare(BootDeclaration declaration) { declaration.Stages<NotificationStage>(); }
         public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             context.Begin(NotificationStage.Initialize);

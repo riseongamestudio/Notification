@@ -11,12 +11,10 @@ This package adds Firebase Cloud Messaging integration, push authoring, topic ma
 | Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
 | [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
 | `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
-| `com.riseon.notification` | Automatic, RiseOn registry | Local notifications and settings |
-| `com.riseon.firebase` | Automatic, RiseOn registry | Starts Firebase |
+| `com.riseon.notification` | Automatic, RiseOn registry | Local notifications and settings. Brings Unity Mobile Notifications |
+| `com.riseon.firebase` | Automatic, RiseOn registry | Starts Firebase and brings it |
 | `com.google.firebase.messaging` | Automatic, RiseOn registry | Push messages |
-| `com.google.firebase.app` | Automatic, RiseOn registry | Native Firebase app |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
-| `com.unity.mobile.notifications` | Automatic, Unity registry | Local notifications |
 | `com.unity.modules.uielements` | Automatic, built into Unity | Consent view |
 | `com.riseon.debug` | Automatic, RiseOn registry | Developer commands |
 | `com.unity.nuget.newtonsoft-json` | Automatic, Unity registry | JSON |
@@ -33,7 +31,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.notification.cloud": "5.0.1"
+    "com.riseon.notification.cloud": "5.0.2"
   }
 }
 ```

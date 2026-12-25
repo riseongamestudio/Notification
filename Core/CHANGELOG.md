@@ -1,5 +1,9 @@
 # Changelog
 
+## [7.1.1] - 2026-12-25
+
+- The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.
+
 ## [7.1.0] - 2026-12-24
 
 - **Editor permission** on the settings page changes the permission in the Editor, as the player does in the system's settings. A running game goes to the background and comes back. The choice is kept between Play sessions. `notification.simulation.set` does the same from the CLI.

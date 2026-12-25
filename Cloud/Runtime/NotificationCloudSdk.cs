@@ -200,7 +200,7 @@ namespace RiseOn.Notification.Cloud {
         public override bool CanRetry => true;
 
         public override BootStepSettings CreateDefaults() {
-            var settings = new BootStepSettings { Background = true, Options = new BootFailureOptions() };
+            var settings = new BootStepSettings { Background = true, Options = new BootFailureOptions { Title = "Can't set up notifications", Message = "Try again, or play without them.", ContinueFromAttempt = 1 } };
             settings.Stages.Add(new(nameof(PushBootStage.Initialize), "Preparing push notifications"));
             return settings;
         }
