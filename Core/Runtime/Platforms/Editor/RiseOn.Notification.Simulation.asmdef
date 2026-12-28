@@ -2,7 +2,10 @@
   "name": "RiseOn.Notification.Simulation",
   "rootNamespace": "RiseOn.Notification.Simulation",
   "references": [
-    "RiseOn.Notification"
+    "RiseOn.Core",
+    "RiseOn.Notification",
+    "RiseOn.Platform.Platforms.Editor",
+    "UniTask"
   ],
   "includePlatforms": [
     "Editor"

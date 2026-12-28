@@ -1,5 +1,11 @@
 # Changelog
 
+## [7.2.0] - 2026-12-28
+
+- In the Editor, the permission question looks as it does on a device: iOS or Android as the build target is, light or dark as the Editor's theme is. The game stops behind it, as on a device. In batch mode, where nobody can answer, it closes at once and the permission stays undecided.
+- The Editor permission is kept for you and this project, in `UserSettings/RiseOn`, so clearing the game's data or renaming the game no longer asks again. Change it on the settings page. The Editor asks once more after this update.
+- Removed the **Editor sorting order** setting: the question now shows above everything, as the system's does. After the update, press **Apply** once on the settings page.
+
 ## [7.1.2] - 2026-12-25
 
 - A checkout that changes line endings, which Git does on Windows, no longer makes the generated notifications look edited or out of date.

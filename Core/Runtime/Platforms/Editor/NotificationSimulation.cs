@@ -1,23 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using RiseOn.Core;
+using RiseOn.Platform.Platforms.Editor;
 using UnityEngine;
 namespace RiseOn.Notification {
     internal sealed class NotificationSimulation : INotificationBackend {
-        private readonly NotificationHost host;
-        private NotificationSettings settings;
         private Task<NotificationPermissionState> request;
-        internal NotificationSimulation(NotificationHost host) { this.host = host; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
-        private static void Register() { NotificationPlatform.editor = host => new NotificationSimulation(host); }
+        private static void Register() { NotificationPlatform.editor = _ => new NotificationSimulation(); }
         internal readonly Dictionary<string, string> pending = new();
         internal readonly HashSet<string> delivered = new();
         internal NativeOpen open;
         // Kept between Play sessions, as a device keeps it.
         private const string PermissionKey = "RiseOn.Notification.EditorPermission";
         internal static NotificationPermission Permission {
-            get => (NotificationPermission)PlayerPrefs.GetInt(PermissionKey, (int)NotificationPermission.NotDetermined);
-            private set { PlayerPrefs.SetInt(PermissionKey, (int)value); PlayerPrefs.Save(); }
+            get => (NotificationPermission)EditorDevice.GetInt(PermissionKey, (int)NotificationPermission.NotDetermined);
+            private set => EditorDevice.SetInt(PermissionKey, (int)value);
         }
         /// <summary>The settings page stands in for the system's notification settings; the Editor assembly opens it.</summary>
         internal static Action openSettings;
@@ -29,17 +28,23 @@ namespace RiseOn.Notification {
             if (host != null) host.session?.Pause(false);
         }
         public NotificationSource Source => NotificationSource.Simulation;
-        public void Initialize(NotificationSettings settings) { this.settings = settings; }
+        public void Initialize(NotificationSettings settings) { }
         public NotificationPermissionState ReadPermission() { return new(Permission, "Simulation: " + Permission, true); }
         public Task<NotificationPermissionState> Request() {
             if (request is { IsCompleted: false }) return request;
             if (Permission is not NotificationPermission.NotDetermined) return Task.FromResult(ReadPermission());
-            return request = RequestDialog(this);
+            return request = Ask();
 
-            static async Task<NotificationPermissionState> RequestDialog(NotificationSimulation context) {
-                var choice = await NotificationPermissionDialog.Show(context.host, context.settings.editorPermissionSortingOrder);
+            static async Task<NotificationPermissionState> Ask() {
+                // Batch mode has nobody to answer.
+                var choice = Application.isBatchMode ? null : await PermissionStandIn.AskAsync(new PermissionQuestion {
+                    IOSTitle     = $"“{Application.productName}” Would Like to Send You Notifications",
+                    IOSMessage   = "Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.",
+                    AndroidTitle = $"Allow <b>{Application.productName}</b> to send you notifications?",
+                    AndroidIcon  = StandInIcon.Mark.Bell
+                });
                 if (choice.HasValue) Permission = choice.Value ? NotificationPermission.Allowed : NotificationPermission.Denied;
-                return new(Permission, choice.HasValue ? "Simulation: " + Permission : "Simulation dismissed: " + Permission, true);
+                return new(Permission, (choice.HasValue ? "Simulation: " : "Simulation dismissed: ") + Permission, true);
             }
         }
         public Task<NativeOpen> QueryOpen() { var value = open; open = null; return Task.FromResult(value); }

@@ -7,22 +7,20 @@ using RiseOn.Bootstrap;
 using RiseOn.Bootstrap.Testing;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UIElements;
 namespace RiseOn.Notification.Tests {
     [PrebuildSetup("RiseOn.Bootstrap.Testing.BootTestSetup")]
     public class NotificationSdkTests {
         [UnityTest] public IEnumerator SdkBootStoresRemindersAndStickyWarmOpenAtZeroTimeScale() {
             NotificationSdk.Reset();
+            var previous = NotificationSimulation.Permission;
+            NotificationSimulation.ChangePermission(NotificationPermission.Allowed);
+            var minimum = NotificationSettings.Current.minimumSessionDuration; NotificationSettings.Current.minimumSessionDuration = 0;
             var callbacks = 0; NotificationSdk.Opened += _ => callbacks++;
             using var harness = new BootHarness(NotificationSdk.Boot); harness.Start();
             for (var frame = 0; !harness.Completed.IsCompleted && frame < 120; frame++) { harness.Tick(); yield return null; }
             Assert.That(harness.Completed.IsCompleted, Is.True); var ready = NotificationSdk.Boot.WhenReady().AsTask(); Assert.That(ready.IsCompletedSuccessfully, Is.True); Assert.That(ready.Result.Outcome, Is.EqualTo(BootOutcome.Succeeded));
             Assert.That(NotificationSdk.Snapshot.Ready, Is.True, "Boot readiness must be immediately observable without waiting for another host Update."); Assert.That(NotificationSdk.Snapshot.Source, Is.EqualTo(NotificationSource.Simulation));
             var permission = NotificationSdk.RequestPermissionAsync().AsTask();
-            yield return null;
-            var dialog = UnityEngine.Object.FindAnyObjectByType<NotificationHost>().GetComponentInChildren<UIDocument>();
-            Assert.That(dialog, Is.Not.Null);
-            using (var click = NavigationSubmitEvent.GetPooled()) { click.target = dialog.rootVisualElement.Q<Button>("allow"); dialog.rootVisualElement.Q<Button>("allow").SendEvent(click); }
             var deadline = Time.realtimeSinceStartupAsDouble + 3;
             while (!permission.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
             Assert.That(permission.IsCompleted, Is.True);
@@ -33,7 +31,7 @@ namespace RiseOn.Notification.Tests {
                 var host = UnityEngine.Object.FindAnyObjectByType<NotificationHost>(); host.SendMessage("OnApplicationPause", true); Assert.That(NotificationSdk.Snapshot.Owned.Any(x => x.Pending && x.Requested), Is.True); host.SendMessage("OnApplicationPause", false); Assert.That(NotificationSdk.Snapshot.Owned.All(x => !x.Pending), Is.True);
                 var id = Guid.NewGuid().ToString("N"); NotificationSdk.SimulateOpen(type, id); Assert.That(callbacks, Is.EqualTo(1)); NotificationSdk.SimulateOpen(type, id); Assert.That(callbacks, Is.EqualTo(1));
                 Assert.That(NotificationSdk.Snapshot.Reminders.Count, Is.EqualTo(1)); NotificationSdk.RemoveReminder(type);
-            } finally { Time.timeScale = 1; NotificationSdk.Reset(); }
+            } finally { Time.timeScale = 1; NotificationSettings.Current.minimumSessionDuration = minimum; NotificationSimulation.ChangePermission(previous); NotificationSdk.Reset(); }
         }
     }
 }
