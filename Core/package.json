@@ -1,10 +1,10 @@
 {
   "name": "com.riseon.notification",
-  "version": "7.2.0",
+  "version": "7.2.1",
   "displayName": "RiseOn Notification",
   "description": "Persistent local notification reminders for Unity",
   "unity": "6000.7",
-  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification/7.2.0/Core/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification/7.2.1/Core/README.md",
   "author": {
     "name": "RiseOn"
   },
@@ -18,7 +18,7 @@
     "com.unity.mobile.notifications": "2.5.0",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.modules.uielements": "1.0.0",
-    "com.riseon.platform": "1.6.0"
+    "com.riseon.platform": "1.8.0"
   },
   "repository": {
     "type": "git",

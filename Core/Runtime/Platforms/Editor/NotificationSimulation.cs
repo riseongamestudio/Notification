@@ -1,4 +1,5 @@
 ﻿using System;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RiseOn.Core;
@@ -53,6 +54,10 @@ namespace RiseOn.Notification {
         public void ClearDelivered(string id) { delivered.Remove(id); }
         public int ForeignPending(IReadOnlyCollection<string> own) { var count = 0; foreach (var id in pending.Keys) if (!own.ContainsId(id)) count++; return count; }
         public bool? ObservedPending(string id) { return pending.ContainsKey(id); }
-        public void OpenSettings() { if (!Application.isBatchMode) openSettings?.Invoke(); }
+        public void OpenSettings() {
+            if (Application.isBatchMode) return;
+            if (UnityEditor.EditorUserBuildSettings.activeBuildTarget is UnityEditor.BuildTarget.Android) new NotificationSettingsStandIn().ShowAsync().Forget();
+            else openSettings?.Invoke();
+        }
     }
 }

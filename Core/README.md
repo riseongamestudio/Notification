@@ -32,7 +32,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.notification": "7.2.0"
+    "com.riseon.notification": "7.2.1"
   }
 }
 ```
@@ -100,3 +100,5 @@ See `CHANGELOG.md` for the release history.
 ## License
 
 See `LICENSE.md`.
+
+In the Editor, Android notification settings open over the game; Show notifications updates the simulated permission through the normal resume path. Other OS notification options are not modeled. iOS settings still use the Editor settings page.

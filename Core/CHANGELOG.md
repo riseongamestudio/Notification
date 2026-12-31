@@ -1,5 +1,9 @@
 # Changelog
 
+## [7.2.1] - 2026-12-31
+
+- In the Editor, Android notification settings open over the game and change the simulated permission through the normal resume path. System permission prompts use the shared captured platform look.
+
 ## [7.2.0] - 2026-12-28
 
 - In the Editor, the permission question looks as it does on a device: iOS or Android as the build target is, light or dark as the Editor's theme is. The game stops behind it, as on a device. In batch mode, where nobody can answer, it closes at once and the permission stays undecided.
